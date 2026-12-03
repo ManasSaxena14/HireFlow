@@ -47,6 +47,8 @@ const FALLBACK_WEEKDAY_HOURS = 12;
 const EVENING_SHARE = 2 / 3;
 /** Asks start this long before the awake hours, so the first visitor never waits for a wake. */
 const LEAD_MINUTES = 15;
+/** A run shorter than this never starts the next one. */
+const MIN_DUTY_MINUTES = 10;
 
 const env = process.env;
 const log = (message) => console.log(`${new Date().toISOString().slice(11, 16)} ${message}`);
@@ -303,11 +305,19 @@ async function main() {
     }
     const next = untilNextWindow(hours, now, config, deadline - now);
     if (next === Infinity) {
-      log('Outside the awake hours until after this run, so the backend may sleep.');
+      // Stay on duty anyway, so the next run starts closer to the awake hours.
+      log('Outside the awake hours for the rest of this run, so the backend may sleep.');
+      await wait(Math.max(0, deadline - Date.now()));
       break;
     }
     log(`Outside the awake hours. Waiting ${Math.round(next / 60_000)} minutes for them.`);
     await wait(next);
+  }
+  // A guard: a run that ends early never starts the next one, so runs can never loop quickly.
+  // The schedule picks the relay up again instead.
+  if (Date.now() - started < MIN_DUTY_MINUTES * 60_000) {
+    warn('This run ended early, so it does not start the next one. The schedule will.');
+    return;
   }
   await relay();
 }
