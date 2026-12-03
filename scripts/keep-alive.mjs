@@ -264,7 +264,7 @@ function printWeek(hours, now, config) {
 async function main() {
   const base = env.RENDER_BACKEND_URL?.trim();
   if (!base) {
-    log('::notice::RENDER_BACKEND_URL is not set yet, so there is nothing to ask.');
+    console.log('::notice::RENDER_BACKEND_URL is not set yet, so there is nothing to ask.');
     return;
   }
   const config = settings();
