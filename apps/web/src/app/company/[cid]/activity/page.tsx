@@ -69,9 +69,7 @@ export default function ActivityPage() {
     <div className="flex min-h-full flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Activity
-          </h1>
+          <h1 className="page-title">Activity</h1>
           <p className="mt-2 text-[15px] text-muted">
             Who changed what in this company. Nobody can change or delete these entries.
           </p>
@@ -88,13 +86,13 @@ export default function ActivityPage() {
       </header>
 
       {isPending ? (
-        <Skeleton className="h-64 rounded-[20px]" />
+        <Skeleton className="h-64 rounded-panel" />
       ) : isError ? (
         <ErrorState message="We could not load the activity." onRetry={() => refetch()} />
       ) : entries.length === 0 ? (
         <EmptyState title="Nothing here yet" icon={<History aria-hidden className="size-9" />} />
       ) : (
-        <section className="rounded-[20px] border border-line bg-raised/60 px-5 sm:px-6">
+        <section className="rounded-panel border border-line bg-raised/60 px-5 sm:px-6">
           <ul className="divide-y divide-line">
             {entries.map((entry) => (
               <li

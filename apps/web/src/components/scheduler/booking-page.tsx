@@ -26,7 +26,7 @@ function Frame({
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="bg-accent px-5 pt-6 pb-10 text-on-accent sm:px-[4vw] sm:pb-14">
         <p className="text-[15px] font-bold">{band}</p>
-        <h1 className="font-display animate-fade-up mt-12 text-[clamp(2.75rem,7vw,7.5rem)] leading-[0.95] font-extrabold tracking-tight">
+        <h1 className="font-display animate-fade-up mt-12 text-[clamp(2.75rem,7vw,7.5rem)] leading-[0.95] font-bold tracking-tight">
           {title}
         </h1>
       </header>
@@ -45,9 +45,7 @@ function Booked({ offer, timeZone }: { offer: PublicOffer; timeZone: string }) {
     <Frame band={`${offer.jobTitle} at ${offer.companyName}`} title="You are booked">
       <div data-testid="booked" className="animate-fade-up max-w-3xl">
         <CircleCheck aria-hidden className="mb-4 size-14 text-success" />
-        <p className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {dayParts(booked.start, timeZone).long}
-        </p>
+        <p className="page-title">{dayParts(booked.start, timeZone).long}</p>
         <p className="mt-2 text-2xl font-semibold">
           {formatTime(booked.start, timeZone)} – {formatTime(booked.end, timeZone)}
         </p>
@@ -157,10 +155,10 @@ export function BookingPage({ token }: { token: string }) {
           {days.map((slots, index) => (
             <section
               key={slots[0]?.start}
-              className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5"
+              className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5"
               style={{ animationDelay: `${index * 60}ms` }}
             >
-              <h2 className="font-display mb-4 text-2xl font-extrabold tracking-tight">
+              <h2 className="font-display mb-4 text-2xl font-bold tracking-tight">
                 {dayParts((slots[0] as Slot).start, timeZone).long}
               </h2>
               <div className="grid grid-cols-2 gap-2">

@@ -28,6 +28,18 @@ import { buttonClass } from '@/components/ui/button';
 
 const stagger = (index: number) => ({ '--d': `${index * 7}%` }) as CSSProperties;
 
+/** A numbered stop label that opens each section, like a sign on a platform. */
+function Stop({ number, children }: { number: string; children: ReactNode }) {
+  return (
+    <p className="reveal mb-6 flex items-center gap-3 font-mono text-xs tracking-[0.16em] text-subtle uppercase">
+      <span className="station station-live size-2 text-accent" />
+      <span className="text-fg">{number}</span>
+      <span className="h-px w-10 bg-rail" />
+      {children}
+    </p>
+  );
+}
+
 const STEPS_BAND = ['Saved', 'Applied', 'First round', 'Interview', 'Offer', 'Hired'];
 
 function Band({ reverse, outline }: { reverse?: boolean; outline?: boolean }) {
@@ -39,7 +51,7 @@ function Band({ reverse, outline }: { reverse?: boolean; outline?: boolean }) {
       {items.map((word, index) => (
         <span
           key={index}
-          className={`font-display flex items-center gap-10 text-4xl font-extrabold tracking-tight whitespace-nowrap sm:text-6xl ${outline ? 'text-outline' : ''}`}
+          className={`font-display flex items-center gap-10 text-4xl font-bold tracking-tight whitespace-nowrap sm:text-6xl ${outline ? 'text-outline' : ''}`}
         >
           {word}
           <ArrowRight className="size-8 sm:size-12" strokeWidth={3} />
@@ -106,7 +118,7 @@ function Sides() {
             <UserRound aria-hidden className="size-8" />
           </span>
           <p className="mt-8 text-lg font-bold text-accent">For job seekers</p>
-          <h2 className="font-display mt-3 max-w-[14ch] text-[clamp(2.6rem,5vw,6rem)] leading-[0.98] font-extrabold tracking-tight">
+          <h2 className="font-display mt-3 max-w-[14ch] text-[clamp(2.6rem,5vw,6rem)] leading-[0.98] font-bold tracking-tight">
             Never lose track of a job again.
           </h2>
         </div>
@@ -135,7 +147,7 @@ function Sides() {
             </span>
           </div>
           <p className="mt-8 text-lg font-bold">For companies</p>
-          <h2 className="font-display mt-3 max-w-[14ch] text-[clamp(2.6rem,5vw,6rem)] leading-[0.98] font-extrabold tracking-tight">
+          <h2 className="font-display mt-3 max-w-[14ch] text-[clamp(2.6rem,5vw,6rem)] leading-[0.98] font-bold tracking-tight">
             Hire together, without the mess.
           </h2>
         </div>
@@ -242,7 +254,8 @@ function HowItWorks() {
       id="how"
       className="flex min-h-dvh scroll-mt-16 flex-col justify-center px-5 py-24 sm:px-[4vw]"
     >
-      <h2 className="reveal font-display text-[clamp(3rem,7vw,8rem)] leading-none font-extrabold tracking-tight">
+      <Stop number="01">How it works</Stop>
+      <h2 className="reveal font-display text-[clamp(3rem,7vw,8rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
         Three simple steps.
       </h2>
       <div aria-hidden className="mt-14 hidden h-1 overflow-hidden rounded-full bg-line lg:block">
@@ -253,17 +266,17 @@ function HowItWorks() {
           <li
             key={step.title}
             style={stagger(index)}
-            className="reveal spot card-lift flex flex-col gap-8 rounded-[28px] border border-line bg-raised p-7 hover:border-line-strong sm:p-8"
+            className="reveal spot card-lift surface flex flex-col gap-8 rounded-sheet p-6 sm:p-7"
           >
             <div className="flex items-center gap-4">
-              <span className="font-display grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-3xl font-extrabold text-on-accent">
-                {index + 1}
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-accent/30 bg-accent-soft font-mono text-sm font-medium text-accent">
+                0{index + 1}
               </span>
-              <h3 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h3 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 {step.title}
               </h3>
             </div>
-            <div className="h-52 overflow-hidden rounded-2xl border border-line bg-canvas p-4">
+            <div className="h-52 overflow-hidden rounded-[12px] border border-line bg-canvas p-4">
               {step.demo}
             </div>
             <p className="text-lg leading-relaxed text-muted">{step.text}</p>
@@ -282,130 +295,136 @@ const REMINDER_FEED = [
 ];
 
 function Features() {
-  const base = 'reveal spot card-lift rounded-[28px] border p-8';
-  const tile = `${base} border-line bg-raised`;
+  const base = 'reveal spot card-lift rounded-sheet p-8';
+  const tile = `${base} surface`;
   return (
-    <section
-      id="features"
-      className="grid scroll-mt-20 auto-rows-[minmax(17rem,auto)] gap-4 px-5 pb-24 sm:px-[4vw] lg:grid-cols-4"
-    >
-      <div className={`${tile} relative flex flex-col overflow-hidden lg:col-span-2 lg:row-span-2`}>
-        <h3 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
-          Drag. Drop. Done.
-        </h3>
-        <p className="mt-3 max-w-md text-lg text-muted">
-          Your board updates right away. Use it with a mouse, a keyboard or your phone.
-        </p>
-        <div aria-hidden className="relative mt-10 grid flex-1 grid-cols-3 gap-3">
-          {[
-            ['Applied', 'var(--color-status-applied)'],
-            ['Interview', 'var(--color-accent)'],
-            ['Offer', 'var(--color-status-offer)'],
-          ].map(([name, color]) => (
-            <div key={name} className="min-h-64 rounded-2xl bg-sunken p-3">
-              <div className="mb-2.5 h-1 rounded-full" style={{ background: color }} />
-              <p className="text-sm font-bold">{name}</p>
-            </div>
-          ))}
-          <div className="absolute inset-x-3 top-16 grid grid-cols-3 gap-9">
-            <div className="demo-three relative z-10 rounded-xl border border-line-strong bg-overlay p-3 shadow-xl shadow-black/40">
-              <p className="truncate text-[13px] font-semibold">Web Developer</p>
-              <p className="truncate text-xs text-muted">Northwind</p>
-              <MousePointer2 className="absolute -right-1 -bottom-2.5 size-5 fill-fg text-sunken" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        className={`${base} relative flex flex-col justify-between overflow-hidden border-transparent bg-accent text-on-accent lg:col-span-2`}
-      >
-        <div
-          aria-hidden
-          className="feed-mask absolute inset-y-0 right-6 hidden w-64 overflow-hidden sm:block"
-        >
-          <div className="animate-feed flex flex-col gap-2">
-            {[...REMINDER_FEED, ...REMINDER_FEED].map((text, index) => (
-              <p
-                key={index}
-                className="rounded-xl bg-on-accent px-3.5 py-3 text-[13px] font-semibold text-fg"
-              >
-                {text}
-              </p>
-            ))}
-          </div>
-        </div>
-        <BellRing aria-hidden className="size-10" />
-        <div className="relative max-w-xs">
-          <h3 className="font-display text-4xl font-extrabold tracking-tight">
-            Reminders that work
-          </h3>
-          <p className="mt-2 text-lg font-medium">In the app and in your email. Each one, once.</p>
-        </div>
-      </div>
-
-      <div className={`${tile} flex flex-col justify-between`}>
-        <div aria-hidden className="ring-scroll grid size-28 place-items-center rounded-full">
-          <span className="count-scroll font-display grid size-20 place-items-center rounded-full bg-raised text-2xl font-extrabold" />
-        </div>
-        <h3 className="font-display mt-6 text-3xl font-extrabold tracking-tight">
-          Know your numbers
-        </h3>
-      </div>
-
-      <div className={`${tile} flex flex-col justify-between`}>
-        <div aria-hidden className="relative grid size-20 place-items-center">
-          <span className="animate-pulse-ring absolute inset-0 rounded-full border-2 border-status-applied" />
-          <span className="animate-pulse-ring absolute inset-0 rounded-full border-2 border-status-applied [animation-delay:1.3s]" />
-          <ShieldCheck className="size-11 text-status-applied" />
-        </div>
-        <div className="mt-6">
-          <h3 className="font-display text-3xl font-extrabold tracking-tight">Your data is safe</h3>
-          <p className="mt-2 text-muted">Only you can see your jobs.</p>
-        </div>
-      </div>
-
-      <div className={`${tile} flex flex-col justify-between lg:col-span-2`}>
-        <ol aria-hidden className="flex items-start">
-          {[
-            ['Saved', 'var(--color-status-saved)'],
-            ['Applied', 'var(--color-status-applied)'],
-            ['First round', 'var(--color-status-screening)'],
-            ['Interview', 'var(--color-accent)'],
-            ['Offer', 'var(--color-status-offer)'],
-          ].map(([name, color], index) => (
-            <li key={name} className="flex-1">
-              <div className="flex items-center">
-                <span
-                  className="demo-dot size-4 shrink-0 rounded-full"
-                  style={{ background: color, animationDelay: `${index * 0.5}s` }}
-                />
-                {index < 4 && <span className="h-0.5 flex-1 bg-line-strong" />}
-              </div>
-              <p className="mt-2.5 hidden text-xs font-semibold text-muted sm:block">{name}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-6">
-          <h3 className="font-display text-3xl font-extrabold tracking-tight">
-            See the full story
-          </h3>
-          <p className="mt-2 text-muted">Every job keeps its own history, notes and reminders.</p>
-        </div>
-      </div>
-
-      <div className={`${tile} flex items-center justify-between gap-8 lg:col-span-2`}>
+    <section id="features" className="scroll-mt-20 px-5 pb-24 sm:px-[4vw]">
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h3 className="font-display text-3xl font-extrabold tracking-tight">
-            Works on any screen
-          </h3>
-          <p className="mt-2 text-muted">Your phone, your laptop or a big monitor.</p>
+          <Stop number="02">Features</Stop>
+          <h2 className="reveal font-display max-w-[14ch] text-[clamp(2.6rem,5vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em]">
+            Everything a job search needs.
+          </h2>
         </div>
-        <MonitorSmartphone
-          aria-hidden
-          className="animate-float size-24 shrink-0 text-accent"
-          strokeWidth={1.25}
-        />
+        <p className="reveal max-w-sm text-lg leading-relaxed text-muted">
+          One calm place for every job, every reminder and every reply. Nothing to set up.
+        </p>
+      </div>
+      <div className="grid auto-rows-[minmax(17rem,auto)] gap-4 lg:grid-cols-4">
+        <div
+          className={`${tile} relative flex flex-col overflow-hidden lg:col-span-2 lg:row-span-2`}
+        >
+          <h3 className="font-display text-4xl font-bold tracking-tight sm:text-6xl">
+            Drag. Drop. Done.
+          </h3>
+          <p className="mt-3 max-w-md text-lg text-muted">
+            Your board updates right away. Use it with a mouse, a keyboard or your phone.
+          </p>
+          <div aria-hidden className="relative mt-10 grid flex-1 grid-cols-3 gap-3">
+            {[
+              ['Applied', 'var(--color-status-applied)'],
+              ['Interview', 'var(--color-accent)'],
+              ['Offer', 'var(--color-status-offer)'],
+            ].map(([name, color]) => (
+              <div key={name} className="min-h-64 rounded-2xl bg-sunken p-3">
+                <div className="mb-2.5 h-1 rounded-full" style={{ background: color }} />
+                <p className="text-sm font-bold">{name}</p>
+              </div>
+            ))}
+            <div className="absolute inset-x-3 top-16 grid grid-cols-3 gap-9">
+              <div className="demo-three relative z-10 rounded-xl border border-line-strong bg-overlay p-3 shadow-xl shadow-black/40">
+                <p className="truncate text-[13px] font-semibold">Web Developer</p>
+                <p className="truncate text-xs text-muted">Northwind</p>
+                <MousePointer2 className="absolute -right-1 -bottom-2.5 size-5 fill-fg text-sunken" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`${base} relative flex flex-col justify-between overflow-hidden border-transparent bg-accent text-on-accent lg:col-span-2`}
+        >
+          <div
+            aria-hidden
+            className="feed-mask absolute inset-y-0 right-6 hidden w-64 overflow-hidden sm:block"
+          >
+            <div className="animate-feed flex flex-col gap-2">
+              {[...REMINDER_FEED, ...REMINDER_FEED].map((text, index) => (
+                <p
+                  key={index}
+                  className="rounded-xl bg-on-accent px-3.5 py-3 text-[13px] font-semibold text-fg"
+                >
+                  {text}
+                </p>
+              ))}
+            </div>
+          </div>
+          <BellRing aria-hidden className="size-10" />
+          <div className="relative max-w-xs">
+            <h3 className="font-display text-4xl font-bold tracking-tight">Reminders that work</h3>
+            <p className="mt-2 text-lg font-medium">
+              In the app and in your email. Each one, once.
+            </p>
+          </div>
+        </div>
+
+        <div className={`${tile} flex flex-col justify-between`}>
+          <div aria-hidden className="ring-scroll grid size-28 place-items-center rounded-full">
+            <span className="count-scroll font-display grid size-20 place-items-center rounded-full bg-raised text-2xl font-bold" />
+          </div>
+          <h3 className="font-display mt-6 text-3xl font-bold tracking-tight">Know your numbers</h3>
+        </div>
+
+        <div className={`${tile} flex flex-col justify-between`}>
+          <div aria-hidden className="relative grid size-20 place-items-center">
+            <span className="animate-pulse-ring absolute inset-0 rounded-full border-2 border-status-applied" />
+            <span className="animate-pulse-ring absolute inset-0 rounded-full border-2 border-status-applied [animation-delay:1.3s]" />
+            <ShieldCheck className="size-11 text-status-applied" />
+          </div>
+          <div className="mt-6">
+            <h3 className="font-display text-3xl font-bold tracking-tight">Your data is safe</h3>
+            <p className="mt-2 text-muted">Only you can see your jobs.</p>
+          </div>
+        </div>
+
+        <div className={`${tile} flex flex-col justify-between lg:col-span-2`}>
+          <ol aria-hidden className="flex items-start">
+            {[
+              ['Saved', 'var(--color-status-saved)'],
+              ['Applied', 'var(--color-status-applied)'],
+              ['First round', 'var(--color-status-screening)'],
+              ['Interview', 'var(--color-accent)'],
+              ['Offer', 'var(--color-status-offer)'],
+            ].map(([name, color], index) => (
+              <li key={name} className="flex-1">
+                <div className="flex items-center">
+                  <span
+                    className="demo-dot size-4 shrink-0 rounded-full"
+                    style={{ background: color, animationDelay: `${index * 0.5}s` }}
+                  />
+                  {index < 4 && <span className="h-0.5 flex-1 bg-line-strong" />}
+                </div>
+                <p className="mt-2.5 hidden text-xs font-semibold text-muted sm:block">{name}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6">
+            <h3 className="font-display text-3xl font-bold tracking-tight">See the full story</h3>
+            <p className="mt-2 text-muted">Every job keeps its own history, notes and reminders.</p>
+          </div>
+        </div>
+
+        <div className={`${tile} flex items-center justify-between gap-8 lg:col-span-2`}>
+          <div>
+            <h3 className="font-display text-3xl font-bold tracking-tight">Works on any screen</h3>
+            <p className="mt-2 text-muted">Your phone, your laptop or a big monitor.</p>
+          </div>
+          <MonitorSmartphone
+            aria-hidden
+            className="animate-float size-24 shrink-0 text-accent"
+            strokeWidth={1.25}
+          />
+        </div>
       </div>
     </section>
   );
@@ -440,18 +459,20 @@ function Questions() {
       id="questions"
       className="grid scroll-mt-20 gap-10 border-t border-line px-5 py-24 sm:px-[4vw] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
     >
-      <h2 className="reveal font-display text-[clamp(3rem,6vw,7rem)] leading-none font-extrabold tracking-tight">
-        Good questions.
-      </h2>
+      <div>
+        <Stop number="03">Questions</Stop>
+        <h2 className="reveal font-display text-[clamp(3rem,6vw,7rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
+          Good questions.
+        </h2>
+      </div>
       <div className="divide-y divide-line border-y border-line">
         {QUESTIONS.map((item, index) => (
           <details key={item.q} style={stagger(index)} className="reveal faq group/faq">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-xl font-bold transition-colors hover:text-accent sm:text-2xl [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-xl font-semibold tracking-[-0.015em] transition-colors hover:text-accent sm:text-2xl [&::-webkit-details-marker]:hidden">
               {item.q}
-              <Plus
-                aria-hidden
-                className="size-6 shrink-0 transition-transform duration-500 group-open/faq:rotate-45"
-              />
+              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong transition-[transform,background-color,border-color,color] duration-500 group-open/faq:rotate-45 group-open/faq:border-accent group-open/faq:bg-accent group-open/faq:text-on-accent">
+                <Plus aria-hidden className="size-4" strokeWidth={2.5} />
+              </span>
             </summary>
             <p className="max-w-2xl pb-6 text-lg leading-relaxed text-muted">{item.a}</p>
           </details>
@@ -470,7 +491,7 @@ function FinalCall() {
         className="animate-float absolute top-[14%] right-[6%] hidden rotate-3 rounded-2xl bg-on-accent p-4 text-fg shadow-2xl shadow-black/30 lg:block"
       >
         <p className="text-[13px] text-muted">Your board</p>
-        <p className="font-display text-3xl font-extrabold">12 jobs</p>
+        <p className="font-display text-3xl font-bold">12 jobs</p>
       </div>
       <div
         aria-hidden
@@ -479,7 +500,7 @@ function FinalCall() {
         <Check className="size-7 text-status-offer" strokeWidth={3} />
         <p className="text-[15px] font-bold">You got an offer</p>
       </div>
-      <h2 className="font-display relative text-[clamp(4rem,13vw,16rem)] leading-[0.88] font-extrabold tracking-[-0.04em]">
+      <h2 className="font-display relative text-[clamp(4rem,13vw,16rem)] leading-[0.88] font-bold tracking-[-0.04em]">
         <span className="reveal block">Your next job</span>
         <span className="reveal block" style={stagger(1)}>
           starts here.
@@ -581,7 +602,7 @@ function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="reveal col-span-2 lg:col-span-1">
             <Logo className="text-2xl" />
-            <p className="font-display mt-6 max-w-md text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+            <p className="font-display mt-6 max-w-md text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
               Two-sided hiring platform.
             </p>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
@@ -644,14 +665,14 @@ function Footer() {
       </div>
 
       <div aria-hidden className="wordmark spot mt-6 select-none">
-        <p className="font-display flex justify-center text-[23vw] leading-[0.82] font-extrabold tracking-[-0.05em] text-raised">
+        <p className="font-display flex justify-center text-[23vw] leading-[0.82] font-bold tracking-[-0.05em] text-raised">
           {word.map((letter, index) => (
             <span key={index} className="reveal inline-block" style={stagger(index * 0.6)}>
               {letter}
             </span>
           ))}
         </p>
-        <p className="wordmark-light font-display absolute inset-0 flex justify-center text-[23vw] leading-[0.82] font-extrabold tracking-[-0.05em]">
+        <p className="wordmark-light font-display absolute inset-0 flex justify-center text-[23vw] leading-[0.82] font-bold tracking-[-0.05em]">
           {word.map((letter, index) => (
             <span key={index} className="inline-block">
               {letter}

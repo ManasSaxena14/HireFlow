@@ -36,7 +36,7 @@ export default async function PublicJobPage({ params }: Props) {
           <ArrowLeft aria-hidden className="size-4" />
           All jobs at {company.name}
         </Link>
-        <h1 className="font-display animate-fade-up mt-14 text-[clamp(3rem,8vw,9rem)] leading-[0.95] font-extrabold tracking-tight">
+        <h1 className="font-display animate-fade-up mt-14 text-[clamp(3rem,8vw,9rem)] leading-[0.95] font-bold tracking-tight">
           {job.title}
         </h1>
         <ul className="mt-6 flex flex-wrap gap-2 text-[15px] font-semibold">
@@ -63,7 +63,7 @@ export default async function PublicJobPage({ params }: Props) {
 
       <main className="grid flex-1 items-start gap-8 px-5 py-10 sm:px-[4vw] sm:py-14 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)]">
         <article className="animate-fade-up">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
             About this job
           </h2>
           <p className="mt-5 max-w-[70ch] text-lg leading-relaxed whitespace-pre-wrap text-muted">
@@ -71,7 +71,7 @@ export default async function PublicJobPage({ params }: Props) {
           </p>
           {job.skills.length > 0 && (
             <>
-              <h2 className="font-display mt-10 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h2 className="font-display mt-10 text-3xl font-bold tracking-tight sm:text-4xl">
                 Skills
               </h2>
               <ul className="mt-5 flex flex-wrap gap-2">
@@ -88,10 +88,10 @@ export default async function PublicJobPage({ params }: Props) {
           )}
         </article>
         <aside
-          className="animate-fade-up rounded-[24px] border border-line bg-raised p-5 sm:p-7 lg:sticky lg:top-6"
+          className="animate-fade-up rounded-sheet border border-line bg-raised p-5 sm:p-7 lg:sticky lg:top-6"
           style={{ animationDelay: '120ms' }}
         >
-          <h2 className="font-display mb-5 text-3xl font-extrabold tracking-tight">Apply now</h2>
+          <h2 className="font-display mb-5 text-3xl font-bold tracking-tight">Apply now</h2>
           <ApplyForm
             companySlug={company.slug}
             jobSlug={job.slug}

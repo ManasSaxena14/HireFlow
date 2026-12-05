@@ -21,7 +21,7 @@ function JobRow({ cid, job, index }: { cid: string; job: Job; index: number }) {
     <li className="animate-fade-up" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
       <Link
         href={`/company/${cid}/jobs/${job.id}`}
-        className="group card-lift flex h-full flex-col rounded-[22px] border border-line bg-raised p-5 hover:border-accent sm:p-6"
+        className="group card-lift flex h-full flex-col rounded-panel border border-line bg-raised p-5 hover:border-accent sm:p-6"
       >
         <div className="flex items-center justify-between gap-3">
           <span
@@ -36,7 +36,7 @@ function JobRow({ cid, job, index }: { cid: string; job: Job; index: number }) {
           </span>
           <span className="text-xs text-subtle">{timeAgo(job.createdAt)}</span>
         </div>
-        <h2 className="font-display mt-5 text-3xl leading-tight font-extrabold tracking-tight transition group-hover:text-accent">
+        <h2 className="font-display mt-5 text-3xl leading-tight font-bold tracking-tight transition group-hover:text-accent">
           {job.title}
         </h2>
         <p className="mt-2 flex items-center gap-1.5 text-[15px] text-muted">
@@ -47,7 +47,7 @@ function JobRow({ cid, job, index }: { cid: string; job: Job; index: number }) {
         <div className="mt-auto flex items-center justify-between gap-3 pt-7">
           <p className="flex items-baseline gap-2">
             <Users aria-hidden className="size-4 self-center text-accent" />
-            <span className="font-display text-3xl font-extrabold">{job.applicationCount}</span>
+            <span className="font-display text-3xl font-bold">{job.applicationCount}</span>
             <span className="text-[13px] text-muted">
               {job.applicationCount === 1 ? 'person' : 'people'}
             </span>
@@ -70,9 +70,7 @@ export default function JobsPage() {
   return (
     <div className="flex min-h-full flex-col gap-5 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {runsHiring ? 'Jobs' : 'Your interviews'}
-        </h1>
+        <h1 className="page-title">{runsHiring ? 'Jobs' : 'Your interviews'}</h1>
         {runsHiring && (
           <Link href={`/company/${cid}/jobs/new`} className={buttonClass('primary', 'lg')}>
             <Plus aria-hidden className="size-5" strokeWidth={2.5} />
@@ -88,7 +86,7 @@ export default function JobsPage() {
           aria-label="Loading jobs"
         >
           {[0, 1, 2].map((item) => (
-            <Skeleton key={item} className="h-64 rounded-[22px]" />
+            <Skeleton key={item} className="h-64 rounded-panel" />
           ))}
         </div>
       ) : jobs.isError ? (

@@ -28,7 +28,7 @@ export function StickyNav() {
     >
       <nav
         aria-label="Page"
-        className="flex items-center gap-1 rounded-2xl border border-line-strong bg-raised/95 p-2 shadow-2xl shadow-black/50"
+        className="flex items-center gap-1 rounded-2xl border border-line-strong bg-raised/80 p-1.5 shadow-[var(--shadow-float)] backdrop-blur-xl"
       >
         <a href="#top" className="mr-2 px-2 text-base">
           <Logo />
@@ -37,7 +37,7 @@ export function StickyNav() {
           <a
             key={link.href}
             href={link.href}
-            className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted transition hover:bg-overlay hover:text-fg md:block"
+            className="press hidden rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-overlay hover:text-fg md:block"
           >
             {link.label}
           </a>

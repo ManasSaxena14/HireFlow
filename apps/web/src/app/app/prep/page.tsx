@@ -21,8 +21,8 @@ import {
 } from '@/lib/prep';
 
 const Panel = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6">
-    <h2 className="font-display mb-4 text-2xl font-extrabold tracking-tight">{title}</h2>
+  <section className="rounded-panel border border-line bg-raised/60 p-5 sm:p-6">
+    <h2 className="font-display mb-4 text-2xl font-bold tracking-tight">{title}</h2>
     {children}
   </section>
 );
@@ -32,7 +32,7 @@ const days = (count: number) => (count === 1 ? '1 day' : `${count} days`);
 function StatTiles() {
   const { data, isPending, isError } = usePrepStats();
   if (isError) return null;
-  if (isPending) return <Skeleton className="h-32 rounded-[20px]" />;
+  if (isPending) return <Skeleton className="h-32 rounded-panel" />;
   const { streak, last30Days } = data;
   const tried =
     last30Days.outcomes.solved + last30Days.outcomes.partial + last30Days.outcomes.failed;
@@ -51,16 +51,16 @@ function StatTiles() {
   ];
   return (
     <div data-testid="prep-stats" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <div className="glow-button flex min-h-32 flex-col justify-between rounded-[20px] bg-accent p-5 text-on-accent">
-        <p className="flex items-center gap-2 text-sm font-bold">
-          <Flame aria-hidden className="size-4" />
+      <div className="spotlight animate-fade-up flex min-h-32 flex-col justify-between rounded-panel p-5">
+        <p className="flex items-center gap-2 text-[13px] font-semibold">
+          <Flame aria-hidden className="size-4 text-accent" />
           Days in a row
         </p>
         <div>
-          <p className="font-display text-6xl leading-none font-extrabold tabular-nums">
+          <p className="font-display text-[56px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
             {streak.current}
           </p>
-          <p className="mt-1 text-[13px] font-semibold">
+          <p className="mt-2 text-[13px] text-muted">
             {streak.practisedToday
               ? `Best: ${days(streak.best)}`
               : streak.current > 0
@@ -72,11 +72,11 @@ function StatTiles() {
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="flex min-h-32 flex-col justify-between rounded-[20px] border border-line bg-raised p-5"
+          className="flex min-h-32 flex-col justify-between rounded-panel border border-line bg-raised p-5"
         >
           <p className="text-sm font-semibold text-muted">{tile.label}</p>
           <div>
-            <p className="font-display text-5xl leading-none font-extrabold tabular-nums">
+            <p className="font-display text-5xl leading-none font-bold tabular-nums">
               {tile.value}
             </p>
             <p className="mt-1 text-[13px] text-muted">{tile.note}</p>
@@ -281,9 +281,7 @@ export default function PrepPage() {
   return (
     <div className="flex min-h-full flex-col gap-4 p-4 sm:p-6">
       <header className="mb-2">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-          Practice
-        </h1>
+        <h1 className="page-title">Practice</h1>
         <p className="mt-2 text-[15px] text-muted">
           Log what you practise for interviews. Each topic comes back for review just before you
           would forget it.

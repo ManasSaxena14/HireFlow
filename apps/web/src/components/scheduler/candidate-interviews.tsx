@@ -48,12 +48,12 @@ export function CandidateInterviews({
   return (
     <section
       data-testid="interviews-block"
-      className="animate-fade-up rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6"
+      className="animate-fade-up rounded-panel border border-line bg-raised/60 p-5 sm:p-6"
       style={{ animationDelay: '40ms' }}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight">Interviews</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight">Interviews</h2>
           <p className="text-[13px] text-muted">Times are in {zoneLabel(timeZone)}</p>
         </div>
         {runsHiring && !finished && (

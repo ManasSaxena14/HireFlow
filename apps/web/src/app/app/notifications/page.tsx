@@ -20,9 +20,7 @@ export default function NotificationsPage() {
   return (
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Notifications
-        </h1>
+        <h1 className="page-title">Notifications</h1>
         {Boolean(data?.unreadCount) && (
           <Button variant="secondary" size="sm" onClick={() => markAll.mutate()}>
             Mark all as read

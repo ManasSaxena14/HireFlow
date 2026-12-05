@@ -54,8 +54,8 @@ export default function TeamPage() {
 
   return (
     <div className="grid items-start gap-4 p-4 sm:p-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Team</h1>
+      <section className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8">
+        <h1 className="page-title">Team</h1>
         {members.isPending ? (
           <Skeleton className="mt-6 h-40" />
         ) : members.isError ? (
@@ -68,7 +68,7 @@ export default function TeamPage() {
               <li key={member.userId} className="flex flex-wrap items-center gap-3 py-3.5">
                 <span
                   aria-hidden
-                  className="font-display grid size-11 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-on-accent"
+                  className="font-display grid size-11 shrink-0 place-items-center rounded-xl text-lg font-bold text-on-accent"
                   style={{ background: avatarColor(member.fullName) }}
                 >
                   {member.fullName.charAt(0).toUpperCase()}
@@ -111,10 +111,10 @@ export default function TeamPage() {
       </section>
       <div className="space-y-4">
         <section
-          className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8"
+          className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8"
           style={{ animationDelay: '80ms' }}
         >
-          <h2 className="font-display text-3xl font-extrabold tracking-tight">Add a person</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Add a person</h2>
           <p className="mt-1.5 mb-5 text-[15px] text-muted">
             They need a HireFlow account with this email first.
           </p>
@@ -143,12 +143,10 @@ export default function TeamPage() {
           </form>
         </section>
         <section
-          className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8"
+          className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8"
           style={{ animationDelay: '160ms' }}
         >
-          <h2 className="font-display mb-4 text-3xl font-extrabold tracking-tight">
-            Who can do what
-          </h2>
+          <h2 className="font-display mb-4 text-3xl font-bold tracking-tight">Who can do what</h2>
           <dl className="space-y-3">
             {MEMBERSHIP_ROLES.map((option) => (
               <div key={option}>

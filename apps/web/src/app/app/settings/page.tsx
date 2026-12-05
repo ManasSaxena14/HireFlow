@@ -35,8 +35,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[24px] border border-line bg-raised/60 p-6 sm:p-8">
-      <h2 className="font-display text-3xl font-extrabold tracking-tight">{title}</h2>
+    <section className="rounded-sheet border border-line bg-raised/60 p-6 sm:p-8">
+      <h2 className="font-display text-3xl font-bold tracking-tight">{title}</h2>
       <p className="mt-1.5 mb-6 text-[15px] leading-relaxed text-muted">{intro}</p>
       {children}
     </section>
@@ -184,9 +184,7 @@ export default function SettingsPage() {
   const { profile } = useAuth();
   return (
     <div className="flex min-h-full flex-col p-4 sm:p-6">
-      <h1 className="font-display mb-6 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        Settings
-      </h1>
+      <h1 className="page-title mb-6">Settings</h1>
       {!profile?.emailVerifiedAt && (
         <p className="mb-4 rounded-2xl border border-status-screening/40 bg-status-screening/10 px-5 py-4 text-[15px] font-medium">
           Please confirm your email, {profile?.email}.{' '}

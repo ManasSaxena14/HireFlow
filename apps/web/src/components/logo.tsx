@@ -5,7 +5,7 @@ export function Logo({ className, onAccent }: { className?: string; onAccent?: b
   return (
     <span
       className={clsx(
-        'font-display inline-flex items-center gap-2.5 font-extrabold tracking-tight',
+        'font-display inline-flex items-center gap-2.5 font-bold tracking-tight',
         className,
       )}
     >

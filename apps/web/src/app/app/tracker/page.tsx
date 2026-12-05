@@ -39,9 +39,7 @@ export default function TrackerPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[15px] font-medium text-muted">Hi {firstName}, here is your search.</p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-            My job board
-          </h1>
+          <h1 className="page-title">My job board</h1>
         </div>
         <Button size="lg" onClick={() => setAdding(true)}>
           <Plus aria-hidden className="size-5" strokeWidth={2.5} />
@@ -93,7 +91,7 @@ export default function TrackerPage() {
             aria-label="Loading board"
           >
             {[0, 1, 2, 3, 4].map((column) => (
-              <Skeleton key={column} className="min-h-96 min-w-64 flex-1 rounded-[20px]" />
+              <Skeleton key={column} className="min-h-96 min-w-64 flex-1 rounded-panel" />
             ))}
           </div>
         ) : board.isError ? (

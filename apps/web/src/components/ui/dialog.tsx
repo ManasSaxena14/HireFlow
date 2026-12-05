@@ -63,25 +63,33 @@ export function Dialog({
         if (event.target === ref.current) onClose();
       }}
       className={clsx(
-        'border-line-strong bg-canvas text-fg shadow-2xl shadow-black backdrop:bg-black/70 backdrop:backdrop-blur-sm',
+        'border-line-strong bg-canvas text-fg shadow-[var(--shadow-float)] backdrop:bg-[#08090a]/75 backdrop:backdrop-blur-[6px]',
         variant === 'center'
-          ? 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-2xl rounded-panel border'
+          ? 'm-auto max-h-[92dvh] w-[calc(100vw-2rem)] max-w-2xl rounded-sheet border'
           : 'sheet my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-2xl border-l',
       )}
     >
       {rendered && (
         <div className="flex h-full max-h-[inherit] flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
-            <h2 className="font-display truncate text-xl font-extrabold tracking-tight">{title}</h2>
+          <header className="relative flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden className="station text-accent" />
+              <h2 className="font-display truncate text-xl font-semibold tracking-tight">
+                {title}
+              </h2>
+            </div>
             <div className="flex items-center gap-1">
               {actions}
               <button
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className="grid size-9 place-items-center rounded-control text-muted hover:bg-raised hover:text-fg"
+                className="press grid size-9 place-items-center rounded-control text-muted hover:bg-raised hover:text-fg"
               >
-                <X aria-hidden className="size-5" />
+                <X
+                  aria-hidden
+                  className="size-[18px] transition-transform duration-300 hover:rotate-90"
+                />
               </button>
             </div>
           </header>

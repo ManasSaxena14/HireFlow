@@ -61,15 +61,16 @@ function CompanyChooser() {
 
   return (
     <div className="grid min-h-full gap-4 p-4 sm:p-6 xl:grid-cols-2">
-      <section className="relative flex animate-fade-up flex-col justify-between overflow-hidden rounded-[28px] bg-accent p-6 text-on-accent sm:p-10">
-        <span className="inline-grid size-16 place-items-center rounded-2xl bg-on-accent text-accent">
-          <Building2 aria-hidden className="size-8" />
+      <section className="spotlight flex animate-fade-up flex-col justify-between rounded-sheet p-6 sm:p-10">
+        <span className="inline-grid size-14 place-items-center rounded-2xl border border-accent/30 bg-accent-soft text-accent shadow-[0_0_40px_-8px_rgb(255_75_50/0.5)]">
+          <Building2 aria-hidden className="size-7" />
         </span>
         <div className="mt-16">
-          <h1 className="font-display text-[clamp(3rem,6vw,7rem)] leading-[0.95] font-extrabold tracking-tight">
-            Hire with your team.
+          <p className="eyebrow mb-5">For teams</p>
+          <h1 className="font-display text-[clamp(3rem,6vw,7rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
+            Hire with your <span className="text-accent">team.</span>
           </h1>
-          <p className="mt-4 max-w-md text-lg font-medium">
+          <p className="mt-4 max-w-md text-lg text-muted">
             Post a job, share one careers page and follow every person from start to finish.
           </p>
         </div>
@@ -77,18 +78,16 @@ function CompanyChooser() {
       <div className="space-y-4">
         {memberships.length > 0 && (
           <section
-            className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-6 sm:p-8"
+            className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-6 sm:p-8"
             style={{ animationDelay: '80ms' }}
           >
-            <h2 className="font-display mb-5 text-3xl font-extrabold tracking-tight">
-              Your companies
-            </h2>
+            <h2 className="font-display mb-5 text-3xl font-bold tracking-tight">Your companies</h2>
             <ul className="space-y-2">
               {memberships.map((membership) => (
                 <li key={membership.companyId}>
                   <Link
                     href={`/company/${membership.companyId}/jobs`}
-                    className="group card-lift flex items-center justify-between gap-4 rounded-2xl border border-line bg-raised p-4 hover:border-accent"
+                    className="group card-lift press flex items-center justify-between gap-4 rounded-2xl border border-line bg-raised p-4 hover:border-accent/50"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-lg font-bold">{membership.name}</span>
@@ -105,10 +104,10 @@ function CompanyChooser() {
           </section>
         )}
         <section
-          className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-6 sm:p-8"
+          className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-6 sm:p-8"
           style={{ animationDelay: '160ms' }}
         >
-          <h2 className="font-display text-3xl font-extrabold tracking-tight">
+          <h2 className="font-display text-3xl font-bold tracking-tight">
             {memberships.length > 0 ? 'Add another company' : 'Start with your company'}
           </h2>
           <p className="mt-1.5 mb-6 text-[15px] text-muted">

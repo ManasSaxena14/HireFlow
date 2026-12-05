@@ -80,7 +80,7 @@ function DayStrip({
               <span className="block text-[10px] font-bold uppercase sm:text-[11px]">
                 {parts.weekday}
               </span>
-              <span className="font-display block text-xl font-extrabold">{parts.day}</span>
+              <span className="font-display block text-xl font-bold">{parts.day}</span>
             </button>
           );
         })}
@@ -253,7 +253,7 @@ export function InterviewScheduler({
     <Dialog open={open} onClose={onClose} title={title} variant="sheet">
       {link ? (
         <div className="space-y-5 p-6">
-          <p className="font-display text-4xl font-extrabold tracking-tight">Times sent</p>
+          <p className="font-display text-4xl font-bold tracking-tight">Times sent</p>
           <p className="text-[15px] text-muted">
             We emailed {candidateName} a link to pick one of the times. You can also share the link
             yourself.

@@ -40,9 +40,7 @@ export default function CompanyInterviewsPage() {
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Interviews
-          </h1>
+          <h1 className="page-title">Interviews</h1>
           <p className="mt-2 text-[15px] text-muted">Times are in {zoneLabel(timeZone)}</p>
         </div>
         <div role="group" aria-label="Which interviews" className="flex gap-1">
@@ -65,8 +63,8 @@ export default function CompanyInterviewsPage() {
 
       {query.isPending ? (
         <div className="grid gap-2.5" role="status" aria-label="Loading interviews">
-          <Skeleton className="h-28 rounded-[20px]" />
-          <Skeleton className="h-28 rounded-[20px]" />
+          <Skeleton className="h-28 rounded-panel" />
+          <Skeleton className="h-28 rounded-panel" />
         </div>
       ) : query.isError ? (
         <ErrorState message="We could not load the interviews." onRetry={() => query.refetch()} />

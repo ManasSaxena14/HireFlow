@@ -17,7 +17,7 @@ function ScoreRing({ score }: { score: number }) {
     >
       <div className="grid size-32 place-items-center rounded-full bg-sunken text-center">
         <span>
-          <span className="font-display block text-5xl font-extrabold tracking-tight">{score}</span>
+          <span className="font-display block text-5xl font-bold tracking-tight">{score}</span>
           <span className="text-xs font-semibold text-muted">out of 100</span>
         </span>
       </div>
@@ -53,8 +53,8 @@ function SkillList({
 }) {
   const Icon = tone === 'have' ? Check : Plus;
   return (
-    <section className="rounded-[20px] border border-line bg-raised/60 p-5">
-      <h3 className="font-display text-xl font-extrabold tracking-tight">
+    <section className="rounded-panel border border-line bg-raised/60 p-5">
+      <h3 className="font-display text-xl font-bold tracking-tight">
         {title} <span className="text-muted">({skills.length})</span>
       </h3>
       {skills.length === 0 ? (
@@ -81,10 +81,10 @@ export function MatchReport({ match }: { match: ResumeMatch }) {
   const missingSections = SECTIONS.filter((name) => !match.sectionsFound.includes(name));
   return (
     <div data-testid="match-report" className="space-y-3">
-      <section className="flex flex-wrap items-center gap-6 rounded-[20px] border border-line bg-raised/60 p-5 sm:gap-10 sm:p-6">
+      <section className="flex flex-wrap items-center gap-6 rounded-panel border border-line bg-raised/60 p-5 sm:gap-10 sm:p-6">
         <ScoreRing score={match.score} />
         <div className="min-w-0 flex-1 basis-72 space-y-4">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight break-words">
+          <h2 className="font-display text-2xl font-bold tracking-tight break-words">
             {match.jobRef ?? 'This job'}
           </h2>
           <Part
@@ -135,8 +135,8 @@ export function MatchReport({ match }: { match: ResumeMatch }) {
       </div>
 
       {match.suggestions.length > 0 && (
-        <section className="rounded-[20px] border border-line bg-raised/60 p-5">
-          <h3 className="font-display text-xl font-extrabold tracking-tight">What to do next</h3>
+        <section className="rounded-panel border border-line bg-raised/60 p-5">
+          <h3 className="font-display text-xl font-bold tracking-tight">What to do next</h3>
           <ul className="mt-3 space-y-2 text-[15px] text-muted">
             {match.suggestions.map((suggestion) => (
               <li key={suggestion}>{suggestion}</li>

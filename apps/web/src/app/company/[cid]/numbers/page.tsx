@@ -38,8 +38,8 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6">
-      <h2 className="font-display text-2xl font-extrabold tracking-tight">{title}</h2>
+    <section className="rounded-panel border border-line bg-raised/60 p-5 sm:p-6">
+      <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
       <p className="mt-1 mb-5 text-[13px] text-muted">{intro}</p>
       {children}
     </section>
@@ -81,9 +81,7 @@ export default function NumbersPage() {
     <div className="flex min-h-full flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Numbers
-          </h1>
+          <h1 className="page-title">Numbers</h1>
           <p className="mt-2 text-[15px] text-muted">
             How people move through your hiring, how long it takes and where they come from.
           </p>
@@ -169,7 +167,7 @@ export default function NumbersPage() {
                 ].map(([label, value]) => (
                   <div key={label as string} className="rounded-2xl bg-sunken p-4">
                     <dt className="text-[13px] text-muted">{label}</dt>
-                    <dd className="font-display mt-1 text-2xl font-extrabold tabular-nums">
+                    <dd className="font-display mt-1 text-2xl font-bold tabular-nums">
                       {daysLabel(value as number | null)}
                     </dd>
                   </div>

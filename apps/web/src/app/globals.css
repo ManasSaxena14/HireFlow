@@ -10,8 +10,10 @@
   --color-raised: #1c1f23;
   --color-overlay: #272b30;
 
-  --color-line: #2a2e34;
-  --color-line-strong: #434a52;
+  /* Edges are light laid over the surface, so they sit quietly on every level. */
+  --color-line: rgb(255 255 255 / 0.075);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-rail: #3a3f46;
 
   --color-fg: #f6f7f8;
   --color-muted: #a3adb6;
@@ -19,6 +21,7 @@
 
   --color-accent: #ff4b32;
   --color-accent-hover: #ff6a54;
+  --color-accent-soft: rgb(255 75 50 / 0.12);
   --color-on-accent: #131518;
 
   --color-success: #3ddc97;
@@ -33,12 +36,25 @@
   --color-status-rejected: #ff6b8a;
   --color-status-withdrawn: #78828c;
 
-  --radius-control: 10px;
-  --radius-panel: 18px;
+  /* Tight, deliberate corners. Inner radius plus padding gives the outer one. */
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-sheet: 20px;
+  --radius-lg: 7px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+
+  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -20px rgb(0 0 0 / 0.85);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   /* Every transition on the site shares this soft ease, so it all feels the same. */
-  --default-transition-duration: 320ms;
-  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 220ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 
   --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-up: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -63,8 +79,10 @@
   --animate-drift: drift 24s ease-in-out infinite;
   --animate-nudge: nudge 2.2s ease-in-out infinite;
   --animate-glow: glow 9s ease-in-out infinite;
-  --animate-page: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-card-in: card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-page: page-in 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-card-in: card-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  --animate-station: station 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  --animate-rail-in: rail-in 0.9s cubic-bezier(0.77, 0, 0.175, 1) both;
   --animate-grow: grow 1s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-toast-in: toast-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -340,6 +358,23 @@
     }
   }
 
+  /* The live station dot breathes a soft ring outwards. */
+  @keyframes station {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 75 50 / 0.45);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px rgb(255 75 50 / 0);
+    }
+  }
+
+  @keyframes rail-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
   @keyframes card-in {
     from {
       opacity: 0;
@@ -388,6 +423,23 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Display type tightens as it grows, the way printed headlines do. */
+  .font-display {
+    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
   }
 
   ::selection {
@@ -397,7 +449,8 @@
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   button:not(:disabled),
@@ -554,7 +607,7 @@
     pointer-events: none;
     background: radial-gradient(
       26rem circle at var(--x, 50%) var(--y, 50%),
-      rgb(255 75 50 / 0.16),
+      rgb(255 75 50 / 0.1),
       transparent 70%
     );
     transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -717,11 +770,105 @@
   }
 
   .glow-button {
-    box-shadow: 0 10px 34px -10px rgb(255 75 50 / 0.75);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 6px 18px -8px rgb(255 75 50 / 0.7);
     transition-property: transform, background-color, box-shadow, color, opacity;
   }
   .glow-button:hover {
-    box-shadow: 0 16px 44px -8px rgb(255 75 50 / 0.95);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 12px 30px -10px rgb(255 75 50 / 0.85);
+  }
+
+  /* Every control answers a press with a small, quick give. */
+  .press {
+    transition-property: transform, background-color, border-color, box-shadow, color, opacity;
+    transition-duration: 160ms;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* One title size for every screen inside the app. */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.55rem + 1.7vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  /* A dark stage lit by one warm light, for the opening panel of a screen. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 70% at 0% 100%, rgb(255 75 50 / 0.22), transparent 70%),
+      radial-gradient(40% 50% at 100% 0%, rgb(92 184 255 / 0.06), transparent 70%),
+      var(--color-sunken);
+    box-shadow:
+      0 0 0 1px var(--color-line),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 30% 80%, black 10%, transparent 70%);
+  }
+  .spotlight::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(to right, var(--color-accent), transparent 70%);
+  }
+
+  /* Small mono labels, like the codes on a departures board. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+
+  /* A raised surface: a quiet ring of light instead of a hard border. */
+  .surface {
+    background: var(--color-raised);
+    box-shadow:
+      0 0 0 1px var(--color-line),
+      inset 0 1px 0 rgb(255 255 255 / 0.03);
+  }
+
+  /* The route line: a thin rail with a stop on it. The signature of the product. */
+  .rail {
+    background: linear-gradient(to right, var(--color-rail), var(--color-rail)) center / 100% 1px
+      no-repeat;
+  }
+  .station {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    box-shadow: 0 0 0 3px var(--color-canvas);
+  }
+  .station-live {
+    animation: var(--animate-station);
   }
 
   /* A band of light crosses the button when you hover it. */
@@ -748,12 +895,16 @@
 
   .card-lift {
     transition-property: translate, border-color, box-shadow, background-color;
-    transition-duration: 380ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: 260ms;
+    transition-timing-function: var(--ease-out);
   }
-  .card-lift:hover {
-    translate: 0 -3px;
-    box-shadow: 0 18px 36px -16px rgb(0 0 0 / 0.85);
+  @media (hover: hover) {
+    .card-lift:hover {
+      translate: 0 -2px;
+      box-shadow:
+        0 0 0 1px var(--color-line-strong),
+        0 20px 40px -18px rgb(0 0 0 / 0.9);
+    }
   }
 
   /* Sections slide in as they scroll into view, where the browser supports it. */
@@ -801,6 +952,242 @@
   }
   .lenis.lenis-smooth {
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Hero sync story, on the same 9 second clock as the moving card (.animate-hop, 1.6s delay).
+ * The recruiter clicks at 13% and 46%, a comet runs down the line, and the card moves at 20%
+ * and 53%. It lands at 33% and 66%, and goes home at 86%.
+ */
+.sync-press {
+  animation: sync-press 9s var(--ease-out) 1.6s infinite both;
+}
+.sync-cursor {
+  animation: sync-cursor 9s var(--ease-out) 1.6s infinite both;
+}
+.sync-stage-applied {
+  animation: sync-stage-applied 9s var(--ease-out) 1.6s infinite both;
+}
+.sync-stage-interview {
+  animation: sync-stage-interview 9s var(--ease-out) 1.6s infinite both;
+}
+.sync-stage-offer {
+  animation: sync-stage-offer 9s var(--ease-out) 1.6s infinite both;
+}
+.sync-comet {
+  animation: sync-comet 9s var(--ease-in-out) 1.6s infinite both;
+}
+.sync-land {
+  opacity: 0;
+  animation: sync-land 9s var(--ease-out) 1.6s infinite both;
+}
+.underline-gleam {
+  opacity: 0;
+  animation: underline-gleam 9s var(--ease-in-out) 2.4s infinite both;
+}
+
+@keyframes sync-press {
+  0%,
+  11%,
+  17%,
+  44%,
+  50%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 75 50 / 0);
+    transform: none;
+  }
+  13%,
+  46% {
+    box-shadow: 0 0 0 2px rgb(255 75 50 / 0.55);
+    transform: scale(0.97);
+  }
+}
+
+@keyframes sync-cursor {
+  0%,
+  8%,
+  18%,
+  41%,
+  51%,
+  100% {
+    opacity: 0;
+    transform: translate(6px, 6px);
+  }
+  11%,
+  15%,
+  44%,
+  48% {
+    opacity: 1;
+    transform: none;
+  }
+  13%,
+  46% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes sync-stage-applied {
+  0%,
+  13%,
+  88%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  15%,
+  86% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes sync-stage-interview {
+  0%,
+  13% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  15%,
+  46% {
+    opacity: 1;
+    transform: none;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes sync-stage-offer {
+  0%,
+  46% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  48%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes sync-comet {
+  0%,
+  13.9% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  14%,
+  47% {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  19.5%,
+  52.5% {
+    transform: translateY(280%);
+    opacity: 1;
+  }
+  19.6%,
+  46.9% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  52.6%,
+  100% {
+    transform: translateY(280%);
+    opacity: 0;
+  }
+}
+
+@keyframes sync-land {
+  0%,
+  32%,
+  42%,
+  65%,
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  33%,
+  66% {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+  40%,
+  73% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes underline-gleam {
+  0% {
+    stroke-dashoffset: 0.1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  14% {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
+  15%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+/* Hero route: the line fills, then a spark rides it to the offer, then it rests. */
+.hero-route-fill {
+  animation: route-fill 7s var(--ease-in-out) 1.4s infinite both;
+}
+.hero-route-spark {
+  animation: route-spark 7s var(--ease-in-out) 1.4s infinite both;
+}
+
+@keyframes route-fill {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55%,
+  85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes route-spark {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(100%);
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
   }
 }
 

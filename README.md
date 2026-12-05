@@ -233,17 +233,26 @@ CI runs on every push and pull request. It runs a dependency audit, lint, format
 
 ### Staying awake on free plans
 
-Free hosts sleep when idle. The workflow in `.github/workflows/keep-alive.yml` pings `/api/v1/health` every 12 minutes, but only for as many hours a day as Neon's free compute can cover. Each run reads Neon's usage for the month and spreads the rest evenly, so the database is never suspended mid-month.
+Render's free plan puts the backend to sleep after 15 minutes with no requests, and a wake takes up to a minute. While the backend is awake, its job queue keeps the Neon database awake too. Render's 750 free hours a month cover the whole month, so Neon's free 100 compute hours (about 400 awake hours at the smallest size) set the limit.
+
+The workflow in `.github/workflows/keep-alive.yml` runs `scripts/keep-alive.mjs`, which asks `/api/v1/ready` (backend and database) every 10 minutes during the busiest hours:
+
+- **Busy hours first.** The awake hours are built around the core hours on weekdays (09:00 to 19:00 in India by default) and widened at both ends, more into the evening, which also reaches the US morning. Weekends get half as many hours, so weekdays get more. Asks start 15 minutes early, so the first visitor never waits for a wake.
+- **As many hours as the free plan allows.** Each run reads Neon's usage for the month and spreads what is left over the remaining days, keeping 8% for visits at other times. A fresh month gives about 13 hours on weekdays (about 07:55 to 21:15 in India) and 6.5 on weekends.
+- **A relay, not a schedule.** GitHub runs schedules late and drops many of them, so one run stays on duty for about five and a half hours and then starts the next run itself. The schedule only restarts the relay if it ever breaks.
 
 To set it up, add these in the repository's **Settings → Secrets and variables → Actions**:
 
-| Kind     | Name                 | Value                                 |
-| -------- | -------------------- | ------------------------------------- |
-| Secret   | `RENDER_BACKEND_URL` | The Render address                    |
-| Secret   | `NEON_API_KEY`       | A Neon API key scoped to this project |
-| Variable | `NEON_PROJECT_ID`    | The Neon project id                   |
+| Kind     | Name                 | Value                                                 |
+| -------- | -------------------- | ----------------------------------------------------- |
+| Secret   | `RENDER_BACKEND_URL` | The Render address (required)                         |
+| Secret   | `NEON_API_KEY`       | A Neon API key, to read this month's usage            |
+| Variable | `NEON_PROJECT_ID`    | The Neon project id                                   |
+| Variable | `KEEP_ALIVE_TZ`      | Time zone of the core hours, default `Asia/Kolkata`   |
+| Variable | `KEEP_ALIVE_CORE`    | Core hours, default `09:00-19:00`                     |
+| Variable | `KEEP_ALIVE_WEEKEND` | Share of a weekday's hours on weekends, default `0.5` |
 
-Without the Neon key it falls back to a fixed 10-hour window.
+Without the Neon key it uses 12 hours on weekdays and 6 on weekends, which fits the free plan. To see the plan for the coming week, run `KEEP_ALIVE_DRY_RUN=1 RENDER_BACKEND_URL=x node scripts/keep-alive.mjs`. Start the relay once by hand from the Actions tab (**Keep the backend awake → Run workflow**). GitHub turns off scheduled workflows in a public repository after 60 days without commits, so if the repository goes quiet, turn it back on from the same page.
 
 ### Releasing
 

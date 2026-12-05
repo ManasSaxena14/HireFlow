@@ -29,9 +29,7 @@ export default function FeedPage() {
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Find jobs
-          </h1>
+          <h1 className="page-title">Find jobs</h1>
           <p className="mt-2 text-[15px] text-muted">
             New jobs from public company job boards, checked every 30 minutes.
           </p>
@@ -76,8 +74,8 @@ export default function FeedPage() {
 
       {isPending ? (
         <div role="status" aria-label="Loading jobs" className="grid gap-2.5">
-          <Skeleton className="h-40 rounded-[20px]" />
-          <Skeleton className="h-40 rounded-[20px]" />
+          <Skeleton className="h-40 rounded-panel" />
+          <Skeleton className="h-40 rounded-panel" />
         </div>
       ) : isError ? (
         <ErrorState message="We could not load jobs." onRetry={() => refetch()} />

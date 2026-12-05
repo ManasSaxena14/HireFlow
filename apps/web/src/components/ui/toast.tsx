@@ -44,12 +44,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <p
             key={toast.id}
             className={clsx(
-              'animate-toast-in max-w-sm rounded-control border bg-overlay px-4 py-2.5 text-sm shadow-lg shadow-black/30',
+              'animate-toast-in flex max-w-sm items-center gap-3 rounded-xl border bg-overlay/95 py-3 pr-4 pl-3.5 text-sm font-medium shadow-[var(--shadow-float)] backdrop-blur-md',
               toast.tone === 'error'
-                ? 'border-danger/50 text-danger'
+                ? 'border-danger/40 text-danger'
                 : 'border-line-strong text-fg',
             )}
           >
+            <span
+              aria-hidden
+              className={clsx(
+                'station [box-shadow:none]',
+                toast.tone === 'error' ? 'text-danger' : 'station-live text-accent',
+              )}
+            />
             {toast.message}
           </p>
         ))}

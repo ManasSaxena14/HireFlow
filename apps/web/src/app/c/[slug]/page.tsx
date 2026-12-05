@@ -27,7 +27,7 @@ export default async function CareersPage({ params }: Props) {
       <section className="relative flex min-h-[62dvh] flex-col justify-between overflow-hidden bg-accent px-5 py-6 text-on-accent sm:px-[4vw] sm:py-8">
         <p className="animate-fade-up text-[15px] font-bold">Careers</p>
         <div className="mt-20">
-          <h1 className="font-display animate-fade-up text-[clamp(3.4rem,11vw,13rem)] leading-[0.9] font-extrabold tracking-tight">
+          <h1 className="font-display animate-fade-up text-[clamp(3.4rem,11vw,13rem)] leading-[0.9] font-bold tracking-tight">
             {company.name}
           </h1>
           <p
@@ -45,7 +45,7 @@ export default async function CareersPage({ params }: Props) {
 
       <main className="flex-1 px-5 py-10 sm:px-[4vw] sm:py-16">
         {items.length === 0 ? (
-          <p className="font-display text-3xl font-extrabold tracking-tight text-muted sm:text-5xl">
+          <p className="font-display text-3xl font-bold tracking-tight text-muted sm:text-5xl">
             Please check back soon.
           </p>
         ) : (
@@ -60,7 +60,7 @@ export default async function CareersPage({ params }: Props) {
                   href={`/c/${company.slug}/jobs/${job.slug}`}
                   className="group flex flex-wrap items-center gap-x-8 gap-y-2 py-6 transition-[padding] hover:pl-3 sm:py-8"
                 >
-                  <h2 className="font-display min-w-0 flex-1 basis-96 text-3xl leading-tight font-extrabold tracking-tight transition group-hover:text-accent sm:text-5xl">
+                  <h2 className="font-display min-w-0 flex-1 basis-96 text-3xl leading-tight font-bold tracking-tight transition group-hover:text-accent sm:text-5xl">
                     {job.title}
                   </h2>
                   <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] text-muted">

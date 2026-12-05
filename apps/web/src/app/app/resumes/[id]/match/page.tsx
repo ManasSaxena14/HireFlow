@@ -60,7 +60,7 @@ export default function ResumeMatchPage({ params }: { params: Promise<{ id: stri
         All resumes
       </Link>
       <header className="mb-6">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight break-words sm:text-6xl">
+        <h1 className="font-display text-4xl font-bold tracking-tight break-words sm:text-6xl">
           {resume.data?.label ?? 'Resume check'}
         </h1>
         <p className="mt-2 text-[15px] text-muted">
@@ -71,7 +71,7 @@ export default function ResumeMatchPage({ params }: { params: Promise<{ id: stri
 
       {resume.isPending ? (
         <div role="status" aria-label="Loading resume">
-          <Skeleton className="h-64 rounded-[20px]" />
+          <Skeleton className="h-64 rounded-panel" />
         </div>
       ) : resume.isError ? (
         <ErrorState message="We could not load this resume." onRetry={() => resume.refetch()} />
@@ -88,7 +88,7 @@ export default function ResumeMatchPage({ params }: { params: Promise<{ id: stri
           <form
             onSubmit={submit}
             noValidate
-            className="space-y-4 rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6"
+            className="space-y-4 rounded-panel border border-line bg-raised/60 p-5 sm:p-6"
           >
             <FormError>{problem}</FormError>
             <SelectField
@@ -158,7 +158,7 @@ export default function ResumeMatchPage({ params }: { params: Promise<{ id: stri
           {shown ? (
             <MatchReport match={shown} />
           ) : (
-            <div className="grid min-h-64 place-items-center rounded-[20px] border border-dashed border-line-strong p-8 text-center text-[15px] text-muted">
+            <div className="grid min-h-64 place-items-center rounded-panel border border-dashed border-line-strong p-8 text-center text-[15px] text-muted">
               Your report will show here, with the skills you have and the ones that are missing.
             </div>
           )}

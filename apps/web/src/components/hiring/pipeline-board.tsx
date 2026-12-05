@@ -28,7 +28,7 @@ function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="font-display grid size-9 shrink-0 place-items-center rounded-xl text-base font-extrabold text-on-accent"
+      className="font-display grid size-9 shrink-0 place-items-center rounded-xl text-base font-bold text-on-accent"
       style={{ background: avatarColor(name) }}
     >
       {name.charAt(0).toUpperCase()}
@@ -158,7 +158,7 @@ function Column({
         } as CSSProperties
       }
       className={clsx(
-        'animate-fade-up flex min-h-[60dvh] min-w-72 flex-1 flex-col overflow-hidden rounded-[20px] border bg-sunken/80 transition max-lg:snap-start lg:min-h-0 lg:min-w-52',
+        'animate-fade-up flex min-h-[60dvh] min-w-72 flex-1 flex-col overflow-hidden rounded-panel border bg-sunken/80 transition max-lg:snap-start lg:min-h-0 lg:min-w-52',
         isOver ? 'border-(--status) ring-3 ring-(--status)/30' : 'border-line',
       )}
     >

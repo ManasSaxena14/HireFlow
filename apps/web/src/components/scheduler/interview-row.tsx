@@ -27,7 +27,7 @@ export function DateBlock({
       )}
     >
       <span className="text-[11px] font-bold tracking-wider uppercase">{weekday}</span>
-      <span className="font-display text-3xl font-extrabold">{day}</span>
+      <span className="font-display text-3xl font-bold">{day}</span>
       <span className="text-[11px] font-bold tracking-wider uppercase">{month}</span>
     </span>
   );
@@ -92,11 +92,11 @@ export function InterviewRow({
   return (
     <li
       data-testid="interview-row"
-      className="animate-card-in flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[20px] border border-line bg-raised/60 p-4"
+      className="animate-card-in flex flex-wrap items-center gap-x-5 gap-y-3 rounded-panel border border-line bg-raised/60 p-4"
     >
       <DateBlock iso={start} timeZone={timeZone} muted={muted} />
       <div className="min-w-48 flex-1">
-        <p className="font-display text-2xl font-extrabold tracking-tight">
+        <p className="font-display text-2xl font-bold tracking-tight">
           {formatTime(start, timeZone)} – {formatTime(end, timeZone)}
         </p>
         <p className="mt-0.5 text-[15px] font-semibold">{title}</p>

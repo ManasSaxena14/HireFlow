@@ -29,11 +29,11 @@ function ResumeCard({ resume }: { resume: Resume }) {
   return (
     <li
       data-testid="resume-card"
-      className="rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6"
+      className="rounded-panel border border-line bg-raised/60 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight break-words">
+          <h2 className="font-display text-2xl font-bold tracking-tight break-words">
             {resume.label}
           </h2>
           <p className="mt-1 text-[13px] text-muted">
@@ -146,9 +146,7 @@ export default function ResumesPage() {
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Resumes
-          </h1>
+          <h1 className="page-title">Resumes</h1>
           <p className="mt-2 text-[15px] text-muted">
             See how well a resume fits a job, and exactly which skills are missing.
           </p>
@@ -166,7 +164,7 @@ export default function ResumesPage() {
 
       {isPending ? (
         <div role="status" aria-label="Loading resumes">
-          <Skeleton className="h-36 rounded-[20px]" />
+          <Skeleton className="h-36 rounded-panel" />
         </div>
       ) : isError ? (
         <ErrorState message="We could not load your resumes." onRetry={() => refetch()} />

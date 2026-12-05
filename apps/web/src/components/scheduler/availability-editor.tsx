@@ -128,10 +128,8 @@ function Editor({ cid, saved }: { cid: string; saved: Availability }) {
 
   return (
     <div className="grid items-start gap-4 p-4 sm:p-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
-          My hours
-        </h1>
+      <section className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8">
+        <h1 className="page-title">My hours</h1>
         <p className="mt-2 mb-6 text-lg text-muted">
           Interviews can only be offered in these hours. Your clock stays the same when the clocks
           change.
@@ -226,10 +224,10 @@ function Editor({ cid, saved }: { cid: string; saved: Availability }) {
 
       <div className="space-y-4">
         <section
-          className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8"
+          className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8"
           style={{ animationDelay: '80ms' }}
         >
-          <h2 className="font-display text-3xl font-extrabold tracking-tight">Time zone</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Time zone</h2>
           <p className="mt-1.5 mb-5 text-[15px] text-muted">
             The hours on this page use this zone.
           </p>
@@ -248,10 +246,10 @@ function Editor({ cid, saved }: { cid: string; saved: Availability }) {
         </section>
 
         <section
-          className="animate-fade-up rounded-[24px] border border-line bg-raised/60 p-5 sm:p-8"
+          className="animate-fade-up rounded-sheet border border-line bg-raised/60 p-5 sm:p-8"
           style={{ animationDelay: '140ms' }}
         >
-          <h2 className="font-display text-3xl font-extrabold tracking-tight">Days off</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Days off</h2>
           <p className="mt-1.5 mb-5 text-[15px] text-muted">
             Add a holiday or any time you are away. Nobody can be offered these times.
           </p>
@@ -326,7 +324,7 @@ export function AvailabilityEditor({ cid }: { cid: string }) {
   if (isPending) {
     return (
       <div className="p-4 sm:p-6" role="status" aria-label="Loading your hours">
-        <Skeleton className="h-96 rounded-[24px]" />
+        <Skeleton className="h-96 rounded-sheet" />
       </div>
     );
   }

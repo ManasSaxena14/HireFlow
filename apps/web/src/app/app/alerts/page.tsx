@@ -37,13 +37,13 @@ function AlertCard({ alert, onEdit }: { alert: JobAlert; onEdit: () => void }) {
     <li
       data-testid="alert-card"
       className={clsx(
-        'rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6',
+        'rounded-panel border border-line bg-raised/60 p-5 sm:p-6',
         !alert.active && 'opacity-70',
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight">
+          <h2 className="font-display text-2xl font-bold tracking-tight">
             {alert.name}
             {!alert.active && (
               <span className="ml-3 align-middle text-sm font-semibold text-muted">Paused</span>
@@ -124,9 +124,7 @@ export default function AlertsPage() {
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            Job alerts
-          </h1>
+          <h1 className="page-title">Job alerts</h1>
           <p className="mt-2 text-[15px] text-muted">
             Tell us what you want, and we will email you each new job once.
           </p>
@@ -151,7 +149,7 @@ export default function AlertsPage() {
 
       {isPending ? (
         <div role="status" aria-label="Loading alerts">
-          <Skeleton className="h-36 rounded-[20px]" />
+          <Skeleton className="h-36 rounded-panel" />
         </div>
       ) : isError ? (
         <ErrorState message="We could not load your alerts." onRetry={() => refetch()} />

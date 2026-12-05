@@ -28,7 +28,7 @@ function CompanyAvatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="font-display grid size-10 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-on-accent"
+      className="font-display grid size-9 shrink-0 place-items-center rounded-[10px] text-base font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.3),inset_0_-1px_0_rgb(0_0_0/0.15)]"
       style={{ background: avatarColor(name) }}
     >
       {name.charAt(0).toUpperCase()}
@@ -50,7 +50,7 @@ function CardExtras({ application }: { application: TrackedApplication }) {
           {application.tags.slice(0, 3).map((tag) => (
             <li
               key={tag}
-              className="rounded-full bg-overlay px-2.5 py-0.5 text-xs font-medium text-muted"
+              className="rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
             >
               {tag}
             </li>
@@ -86,7 +86,7 @@ function Card({
       data-card-status={application.status}
       style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
       className={clsx(
-        'group card-lift animate-card-in touch-manipulation select-none rounded-2xl border border-line bg-raised p-3.5 hover:border-(--status)',
+        'group card-lift animate-card-in relative touch-manipulation select-none rounded-xl bg-raised p-3.5 shadow-[0_0_0_1px_var(--color-line),inset_0_1px_0_rgb(255_255_255/0.035)] before:absolute before:inset-y-3 before:left-0 before:w-[2px] before:rounded-full before:bg-(--status) before:opacity-0 before:transition-opacity hover:before:opacity-100',
         isDragging && 'opacity-30',
       )}
     >
@@ -96,7 +96,7 @@ function Card({
           <button
             type="button"
             onClick={() => onOpen(application.id)}
-            className="block w-full text-left text-[15px] leading-snug font-bold hover:text-accent"
+            className="block w-full text-left text-[14px] leading-snug font-semibold tracking-[-0.005em] transition-colors hover:text-accent"
           >
             {application.title}
           </button>
@@ -113,15 +113,18 @@ function Card({
         </button>
       </div>
       <CardExtras application={application} />
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
-        <span className="flex min-w-0 items-center gap-2 text-xs whitespace-nowrap text-subtle">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2.5">
+        <span className="flex min-w-0 items-center gap-2 font-mono text-[11px] whitespace-nowrap text-subtle">
           {timeAgo(application.updatedAt)}
           {application.linked && (
             <span
               title="This card moves by itself as the company's hiring goes on"
-              className="inline-flex items-center gap-1 rounded-full bg-overlay px-2 py-0.5 font-semibold text-fg"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 font-sans text-[11px] font-semibold text-accent"
             >
-              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+              <span
+                aria-hidden
+                className="station station-live size-1.5 text-accent [box-shadow:none]"
+              />
               Live
             </span>
           )}
@@ -133,7 +136,7 @@ function Card({
             onMouseDown={(event) => event.stopPropagation()}
             onTouchStart={(event) => event.stopPropagation()}
             onChange={(event) => onMove(application.id, event.target.value as TrackerStatus)}
-            className="max-w-28 rounded-md border border-transparent bg-transparent py-0.5 text-right text-xs font-semibold text-muted hover:border-line-strong focus:border-line-strong"
+            className="max-w-28 rounded-md border border-transparent bg-transparent py-0.5 text-right text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-fg focus:border-line-strong"
           >
             {TRACKER_STATUSES.map((status) => (
               <option key={status} value={status}>
@@ -176,16 +179,28 @@ function Column({
         } as CSSProperties
       }
       className={clsx(
-        'animate-fade-up flex min-h-[60dvh] min-w-72 flex-1 flex-col max-lg:snap-start overflow-hidden rounded-[20px] border bg-sunken/80 transition lg:min-h-0 lg:min-w-52',
-        isOver ? 'border-(--status) ring-3 ring-(--status)/30' : 'border-line',
+        'animate-fade-up flex min-h-[60dvh] min-w-72 flex-1 flex-col max-lg:snap-start rounded-panel border transition-[border-color,background-color,box-shadow] duration-300 lg:min-h-0 lg:min-w-52',
+        isOver
+          ? 'border-(--status)/60 bg-(--status)/[0.05] shadow-[0_0_0_4px_color-mix(in_srgb,var(--status)_14%,transparent)]'
+          : 'border-line bg-sunken/55',
       )}
     >
-      <div aria-hidden className="h-1.5 shrink-0 bg-(--status)" />
-      <h2 className="flex shrink-0 items-center justify-between px-4 py-3.5 text-[15px] font-bold">
+      {/* Each column is a stop on the route. The rail runs on to the next one. */}
+      <div aria-hidden className="relative h-0 shrink-0">
+        <span className="absolute top-[-1px] left-4 h-px w-[calc(100%-1rem)] bg-gradient-to-r from-(--status) to-transparent" />
+      </div>
+      <h2 className="flex shrink-0 items-center gap-2.5 px-4 pt-4 pb-3 text-[14px] font-semibold tracking-[-0.005em]">
+        <span
+          aria-hidden
+          className={clsx(
+            'station size-2 text-(--status) [box-shadow:none]',
+            isOver && 'station-live',
+          )}
+        />
         {STATUS_LABELS[status]}
         <span
           key={items.length}
-          className="animate-pop grid h-6 min-w-6 place-items-center rounded-full bg-overlay px-1.5 text-xs font-bold text-(--status)"
+          className="animate-pop ml-auto grid h-5 min-w-5 place-items-center rounded-md bg-overlay px-1.5 font-mono text-[11px] font-medium text-muted tabular-nums"
         >
           {items.length}
         </span>
@@ -203,7 +218,7 @@ function Column({
         {dragging && isOver && (
           <li
             aria-hidden
-            className="animate-card-in grid min-h-20 place-items-center rounded-2xl border-2 border-dashed border-(--status) text-[13px] font-semibold text-(--status)"
+            className="animate-card-in grid min-h-20 place-items-center rounded-xl border border-dashed border-(--status)/70 bg-(--status)/[0.06] text-[13px] font-medium text-(--status)"
           >
             Drop here
           </li>
@@ -284,7 +299,7 @@ export function KanbanBoard({
       <div
         ref={boardRef}
         data-board
-        className="flex h-full gap-3 overflow-x-auto pb-1 max-lg:snap-x"
+        className="flex h-full gap-2.5 overflow-x-auto pb-1 max-lg:snap-x"
       >
         {TRACKER_STATUSES.map((status, index) => (
           <Column
@@ -302,12 +317,12 @@ export function KanbanBoard({
         {active && (
           <div
             ref={overlayRef}
-            className="animate-lift w-72 rounded-2xl border border-accent bg-overlay p-3.5 shadow-2xl shadow-black/60"
+            className="animate-lift w-72 rounded-xl bg-overlay p-3.5 shadow-[0_0_0_1px_rgb(255_75_50/0.6),0_30px_60px_-20px_rgb(0_0_0/0.9),0_0_40px_-10px_rgb(255_75_50/0.35)]"
           >
             <div className="flex items-center gap-3">
               <CompanyAvatar name={active.companyName} />
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-bold">{active.title}</p>
+                <p className="truncate text-[14px] font-semibold">{active.title}</p>
                 <p className="truncate text-[13px] text-muted">{active.companyName}</p>
               </div>
             </div>

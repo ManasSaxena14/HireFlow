@@ -25,7 +25,11 @@ export function AuthFrame({
           <Logo />
         </Link>
         <div className="animate-rise relative m-auto w-full max-w-md py-12">
-          <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
+          <p className="eyebrow mb-5 flex items-center gap-2.5">
+            <span aria-hidden className="station station-live size-2 text-accent" />
+            HireFlow account
+          </p>
+          <h1 className="font-display text-5xl leading-[0.98] font-semibold tracking-[-0.045em] sm:text-6xl">
             {title}
           </h1>
           {intro && <p className="mt-4 text-lg leading-relaxed text-muted">{intro}</p>}
@@ -36,7 +40,7 @@ export function AuthFrame({
 
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-accent p-[4vw] text-on-accent lg:flex">
         <div aria-hidden className="grid-lines absolute inset-0 opacity-60" />
-        <p className="font-display relative text-[clamp(4rem,7.5vw,9rem)] leading-[0.92] font-extrabold tracking-[-0.03em]">
+        <p className="font-display relative text-[clamp(4rem,7.5vw,9rem)] leading-[0.92] font-semibold tracking-[-0.05em]">
           Every job.
           <br />
           Every step.
@@ -44,14 +48,14 @@ export function AuthFrame({
           One board.
         </p>
         <div aria-hidden className="relative mt-10 flex flex-wrap items-end gap-4 text-fg">
-          <div className="animate-float flex items-center gap-3 rounded-2xl bg-on-accent p-4 shadow-2xl shadow-black/30">
+          <div className="animate-float flex items-center gap-3 rounded-2xl bg-on-accent p-4 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)]">
             <CheckCircle2 className="size-8 text-status-offer" />
             <div>
               <p className="text-[15px] font-bold">You got an offer</p>
               <p className="text-[13px] text-muted">Northwind</p>
             </div>
           </div>
-          <div className="animate-float flex items-center gap-3 rounded-2xl bg-on-accent p-4 shadow-2xl shadow-black/30 [animation-delay:-3s]">
+          <div className="animate-float flex items-center gap-3 rounded-2xl bg-on-accent p-4 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)] [animation-delay:-3s]">
             <BellRing className="size-8 text-accent" />
             <div>
               <p className="text-[15px] font-bold">Time to follow up</p>

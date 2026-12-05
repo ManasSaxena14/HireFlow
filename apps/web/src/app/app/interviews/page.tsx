@@ -16,14 +16,12 @@ export default function MyInterviewsPage() {
   return (
     <div className="flex min-h-full flex-col p-4 sm:p-6">
       <header className="mb-6">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-          Interviews
-        </h1>
+        <h1 className="page-title">Interviews</h1>
         <p className="mt-2 text-[15px] text-muted">Times are in {zoneLabel(timeZone)}</p>
       </header>
       {isPending ? (
         <div role="status" aria-label="Loading interviews">
-          <Skeleton className="h-28 rounded-[20px]" />
+          <Skeleton className="h-28 rounded-panel" />
         </div>
       ) : isError ? (
         <ErrorState message="We could not load your interviews." onRetry={() => refetch()} />

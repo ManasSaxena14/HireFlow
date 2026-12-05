@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowRight, BellRing, Check, ChevronDown, MousePointer2, PartyPopper } from 'lucide-react';
+import {
+  ArrowRight,
+  BellRing,
+  Check,
+  ChevronDown,
+  MousePointer2,
+  PartyPopper,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { Logo } from '@/components/logo';
@@ -102,10 +110,10 @@ function MiniCard({
       className={delay === undefined ? '' : 'animate-pop-in'}
       style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}
     >
-      <div className="rounded-xl border border-line-strong bg-raised p-3 shadow-lg shadow-black/40">
+      <div className="rounded-[10px] bg-raised p-3 shadow-[0_0_0_1px_var(--color-line-strong),0_10px_24px_-12px_rgb(0_0_0/0.8)]">
         <div className="flex items-center gap-2.5">
           <span
-            className="font-display hidden size-8 shrink-0 place-items-center rounded-lg text-sm font-extrabold text-on-accent sm:grid"
+            className="font-display hidden size-8 shrink-0 place-items-center rounded-[8px] text-sm font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] sm:grid"
             style={{ background: color }}
           >
             {company[0]}
@@ -133,7 +141,7 @@ function WeekStrip() {
     <div className="mt-3 flex items-center justify-between gap-6 rounded-xl bg-sunken px-4 py-3">
       <div>
         <p className="text-xs font-semibold text-muted">This week</p>
-        <p className="font-display mt-0.5 text-xl leading-none font-extrabold">8 applied</p>
+        <p className="font-display mt-0.5 text-xl leading-none font-bold">8 applied</p>
       </div>
       <div className="flex h-9 items-end gap-1.5">
         {WEEK_BARS.map((height, index) => (
@@ -150,12 +158,110 @@ function WeekStrip() {
   );
 }
 
+/**
+ * Pulls its child a little towards the mouse, then lets it spring back. Only for a real mouse,
+ * and never when the person asks for less motion.
+ */
+function Magnetic({ children, strength = 0.3 }: { children: ReactNode; strength?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const calm =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(pointer: fine)').matches;
+    if (calm) return;
+    const onMove = (event: PointerEvent) => {
+      const box = element.getBoundingClientRect();
+      const x = (event.clientX - (box.left + box.width / 2)) * strength;
+      const y = (event.clientY - (box.top + box.height / 2)) * strength * 1.2;
+      element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    };
+    const onLeave = () => {
+      element.style.transform = '';
+    };
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('pointerleave', onLeave);
+    return () => {
+      element.removeEventListener('pointermove', onMove);
+      element.removeEventListener('pointerleave', onLeave);
+    };
+  }, [strength]);
+
+  return (
+    <span
+      ref={ref}
+      className="inline-block transition-transform duration-500 ease-[var(--ease-out)] will-change-transform"
+    >
+      {children}
+    </span>
+  );
+}
+
+const STAGES = [
+  { label: 'Applied', color: 'var(--color-status-applied)', className: 'sync-stage-applied' },
+  { label: 'Interview', color: 'var(--color-accent)', className: 'sync-stage-interview' },
+  { label: 'Offer', color: 'var(--color-status-offer)', className: 'sync-stage-offer' },
+];
+
+/**
+ * The company's side of the story. The recruiter moves Riya on, and a pulse runs down the line
+ * to her own board, where her card follows a moment later. Timed on the same 9 second clock.
+ */
+function RecruiterWindow() {
+  return (
+    <div data-depth className="depth-far absolute -top-28 left-0 z-20 hidden sm:block xl:-left-10">
+      <div className="animate-pop-in [animation-delay:1.3s]">
+        <div className="w-68 rounded-2xl border border-line-strong bg-overlay/90 p-3 shadow-[var(--shadow-float)] backdrop-blur-md">
+          <p className="mb-2.5 flex items-center gap-2 px-1 text-[11px] font-semibold text-muted">
+            <Users className="size-3.5 text-accent" />
+            Northwind · Hiring
+            <span className="ml-auto flex items-center gap-1 font-mono text-[10px] tracking-[0.1em] text-status-offer uppercase">
+              <span className="station station-live size-1.5 text-status-offer [box-shadow:none]" />
+              Sync
+            </span>
+          </p>
+          <div className="sync-press relative flex items-center gap-2.5 rounded-xl bg-raised p-2">
+            <span className="font-display grid size-8 shrink-0 place-items-center rounded-full bg-status-applied text-[13px] font-semibold text-on-accent">
+              R
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold">Riya Menon</p>
+              <p className="truncate text-[11px] text-muted">Web Developer</p>
+            </div>
+            <span className="relative grid h-6 w-[4.6rem] overflow-hidden rounded-md bg-canvas">
+              {STAGES.map((stage) => (
+                <span
+                  key={stage.label}
+                  className={`${stage.className} col-start-1 row-start-1 flex items-center justify-center gap-1 text-[10px] font-semibold`}
+                  style={{ color: stage.color }}
+                >
+                  <span className="size-1.5 rounded-full" style={{ background: stage.color }} />
+                  {stage.label}
+                </span>
+              ))}
+            </span>
+            <MousePointer2 className="sync-cursor absolute -right-2 -bottom-3 size-5 fill-fg text-sunken drop-shadow-lg" />
+          </div>
+          {/* The line down to Riya's own board. A comet runs along it each time she moves on. */}
+          <span className="absolute top-full left-52 h-16 w-6 -translate-x-1/2 overflow-hidden">
+            <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-line-strong" />
+            <span className="sync-comet absolute left-[calc(50%-1.5px)] h-6 w-[3px] rounded-full bg-gradient-to-b from-transparent via-accent to-fg shadow-[0_0_8px_1px_rgb(255_75_50/0.8)]" />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function HeroBoard() {
   return (
     <div aria-hidden className="animate-board-in relative w-full [perspective:1600px]">
+      <RecruiterWindow />
       <div
         data-depth
-        className="depth-board hero-board rounded-[24px] border border-line-strong bg-canvas p-3 sm:p-4"
+        className="depth-board hero-board rounded-sheet border border-line-strong bg-canvas p-3 sm:p-4"
       >
         <div className="mb-3 flex items-center gap-1.5 px-1">
           <span className="size-2.5 rounded-full bg-accent" />
@@ -165,9 +271,18 @@ function HeroBoard() {
         </div>
         <div className="relative grid grid-cols-3 gap-3">
           {BOARD_COLUMNS.map((column) => (
-            <div key={column.label} className="min-h-72 rounded-xl bg-sunken p-2.5">
-              <div className="mb-3 h-1 rounded-full" style={{ background: column.color }} />
-              <p className="mb-3 px-0.5 text-xs font-bold">{column.label}</p>
+            <div
+              key={column.label}
+              className="relative min-h-72 rounded-xl border border-line bg-sunken/70 p-2.5"
+            >
+              <span
+                className="absolute top-[-1px] left-3 h-px w-[calc(100%-0.75rem)]"
+                style={{ background: `linear-gradient(to right, ${column.color}, transparent)` }}
+              />
+              <p className="mb-3 flex items-center gap-2 px-0.5 pt-1 text-xs font-semibold">
+                <span className="size-1.5 rounded-full" style={{ background: column.color }} />
+                {column.label}
+              </p>
             </div>
           ))}
           <div className="absolute inset-x-2.5 top-14 flex flex-col gap-2">
@@ -208,6 +323,8 @@ function HeroBoard() {
             </div>
             <div className="grid grid-cols-3 gap-[32px]">
               <div className="animate-hop relative z-10 w-full">
+                {/* A ring of light each time the card lands in its new column. */}
+                <span className="sync-land pointer-events-none absolute -inset-1 rounded-[13px] border-2 border-accent" />
                 <MiniCard title="Web Developer" company="Northwind" color="var(--color-accent)" />
                 <MousePointer2 className="animate-press absolute -right-1 -bottom-3 size-6 fill-fg text-sunken drop-shadow-lg" />
               </div>
@@ -240,7 +357,7 @@ function HeroBoard() {
         <div className="animate-pop-in [animation-delay:1.6s]">
           <div className="animate-float rounded-2xl border border-line-strong bg-overlay px-4 py-3 shadow-2xl shadow-black/60">
             <p className="text-[11px] font-semibold text-muted">Replies</p>
-            <p className="count-up font-display text-3xl font-extrabold text-status-offer" />
+            <p className="count-up font-display text-3xl font-bold text-status-offer" />
           </div>
         </div>
       </div>
@@ -289,6 +406,45 @@ function HeroBackground() {
   );
 }
 
+const ROUTE = [
+  { name: 'Saved', color: 'var(--color-status-saved)' },
+  { name: 'Applied', color: 'var(--color-status-applied)' },
+  { name: 'First round', color: 'var(--color-status-screening)' },
+  { name: 'Interview', color: 'var(--color-accent)' },
+  { name: 'Offer', color: 'var(--color-status-offer)' },
+];
+
+/** The route every job takes. A spark of light rides it from the first stop to the offer. */
+function HeroRoute() {
+  return (
+    <div aria-hidden className="animate-fade-up mt-10 max-w-xl [animation-delay:1s]">
+      <div className="relative">
+        <span className="absolute inset-x-1 top-[5px] h-px bg-rail" />
+        <span className="hero-route-fill absolute inset-x-1 top-[5px] h-px origin-left bg-gradient-to-r from-status-applied via-status-screening to-status-offer" />
+        <span className="hero-route-spark absolute inset-x-1 top-[1px] h-[9px]">
+          <span className="absolute -left-1 size-[9px] rounded-full bg-fg shadow-[0_0_14px_3px_rgb(255_75_50/0.8)]" />
+        </span>
+        <ol className="relative flex justify-between">
+          {ROUTE.map((stop, index) => (
+            <li
+              key={stop.name}
+              className="flex flex-col items-center gap-2 first:items-start last:items-end"
+            >
+              <span
+                className="station size-[11px]"
+                style={{ color: stop.color, animationDelay: `${index * 0.12}s` }}
+              />
+              <span className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+                {stop.name}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   const sceneRef = usePointerScene();
 
@@ -296,14 +452,14 @@ export function Hero() {
     <section ref={sceneRef} className="relative flex min-h-dvh flex-col overflow-hidden">
       <HeroBackground />
 
-      <header className="animate-slide-down relative z-10 flex items-center justify-between px-5 py-5 sm:px-[4vw]">
-        <Logo className="text-xl" />
-        <nav className="flex items-center gap-2">
+      <header className="animate-slide-down relative z-10 mx-3 mt-3 flex items-center justify-between rounded-2xl border border-line bg-sunken/40 py-2.5 pr-2.5 pl-4 backdrop-blur-xl sm:mx-[3vw] sm:mt-4">
+        <Logo className="text-lg" />
+        <nav className="flex items-center gap-1.5">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="hidden rounded-control px-3 py-2 text-sm font-semibold text-muted transition hover:text-fg lg:block"
+              className="press hidden rounded-control px-3 py-2 text-sm font-medium text-muted hover:bg-raised hover:text-fg lg:block"
             >
               {link.label}
             </a>
@@ -319,7 +475,19 @@ export function Hero() {
 
       <div className="relative z-10 grid flex-1 items-center gap-16 px-5 pt-6 pb-24 sm:px-[4vw] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="hero-copy-out">
-          <h1 className="font-display text-[clamp(3.4rem,6.3vw,11rem)] leading-[1]  font-extrabold tracking-[-0.035em]">
+          <p className="animate-fade-up mb-8 inline-flex items-center gap-3 rounded-full border border-line bg-raised/60 py-1.5 pr-4 pl-2 backdrop-blur [animation-delay:60ms]">
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.1em] text-accent uppercase">
+              <span
+                aria-hidden
+                className="station station-live size-1.5 text-accent [box-shadow:none]"
+              />
+              Live
+            </span>
+            <span className="text-[13px] font-medium text-muted">
+              Two boards, one story. They stay in sync.
+            </span>
+          </p>
+          <h1 className="font-display text-[clamp(3.4rem,6.3vw,11rem)] leading-[0.98] font-semibold tracking-[-0.045em]">
             <Word delay={150}>Get</Word> <Word delay={230}>the</Word> <Word delay={310}>job.</Word>
             <br />
             <span className="text-accent">
@@ -340,37 +508,51 @@ export function Hero() {
                     strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
                   />
+                  <path
+                    d="M4 14 C 70 4, 150 2, 296 10"
+                    pathLength="1"
+                    className="underline-gleam fill-none stroke-accent"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray="0.1 1.2"
+                    vectorEffect="non-scaling-stroke"
+                  />
                 </svg>
               </span>
             </span>
           </h1>
-          <p className="animate-fade-up mt-8 max-w-xl text-lg leading-relaxed text-muted [animation-delay:0.75s] sm:text-[22px] sm:leading-relaxed">
+          <p className="animate-fade-up mt-8 max-w-xl text-lg leading-relaxed text-muted [animation-delay:0.75s] sm:text-[21px] sm:leading-[1.55]">
             HireFlow helps job seekers keep track of every job they apply for. It helps companies
             find the right people. All in one place.
           </p>
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-3 [animation-delay:0.9s]">
-            <Link href="/register" className={`${buttonClass('primary', 'xl')} shine group`}>
-              Start free
-              <ArrowRight
-                aria-hidden
-                className="size-5 transition-transform group-hover:translate-x-1.5"
-                strokeWidth={2.5}
-              />
-            </Link>
-            <a href="#how" className={buttonClass('secondary', 'xl')}>
-              See how it works
-            </a>
+            <Magnetic>
+              <Link href="/register" className={`${buttonClass('primary', 'xl')} shine group`}>
+                Start free
+                <ArrowRight
+                  aria-hidden
+                  className="size-5 transition-transform group-hover:translate-x-1.5"
+                  strokeWidth={2.5}
+                />
+              </Link>
+            </Magnetic>
+            <Magnetic strength={0.2}>
+              <a href="#how" className={buttonClass('secondary', 'xl')}>
+                See how it works
+              </a>
+            </Magnetic>
           </div>
-          <ul className="animate-fade-up mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium text-muted [animation-delay:1.05s]">
+          <HeroRoute />
+          <ul className="animate-fade-up mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-medium text-muted [animation-delay:1.05s]">
             {['Free to start', 'No card needed', 'Works on your phone'].map((item) => (
               <li key={item} className="flex items-center gap-2">
-                <Check aria-hidden className="size-4 text-status-offer" strokeWidth={3} />
+                <Check aria-hidden className="size-4 text-status-offer" strokeWidth={2.75} />
                 {item}
               </li>
             ))}
           </ul>
         </div>
-        <div className="hero-stage-out">
+        <div className="hero-stage-out sm:max-xl:mt-16">
           <HeroBoard />
         </div>
       </div>

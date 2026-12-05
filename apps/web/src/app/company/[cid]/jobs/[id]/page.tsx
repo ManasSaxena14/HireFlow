@@ -53,7 +53,7 @@ export default function JobPage() {
     return (
       <div className="flex gap-3 overflow-hidden p-4 sm:p-6" role="status" aria-label="Loading job">
         {[0, 1, 2, 3, 4].map((column) => (
-          <Skeleton key={column} className="min-h-96 min-w-64 flex-1 rounded-[20px]" />
+          <Skeleton key={column} className="min-h-96 min-w-64 flex-1 rounded-panel" />
         ))}
       </div>
     );
@@ -84,7 +84,7 @@ export default function JobPage() {
             <ArrowLeft aria-hidden className="size-4" />
             All jobs
           </Link>
-          <h1 className="font-display mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-4xl font-extrabold tracking-tight sm:text-5xl">
+          <h1 className="font-display mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-4xl font-bold tracking-tight sm:text-5xl">
             {data.title}
             <span
               data-testid="job-status"
@@ -164,7 +164,7 @@ export default function JobPage() {
         {board.isPending ? (
           <div className="flex h-full gap-3 overflow-hidden" role="status" aria-label="Loading">
             {data.stages.map((stage) => (
-              <Skeleton key={stage.id} className="min-h-96 min-w-64 flex-1 rounded-[20px]" />
+              <Skeleton key={stage.id} className="min-h-96 min-w-64 flex-1 rounded-panel" />
             ))}
           </div>
         ) : board.isError ? (

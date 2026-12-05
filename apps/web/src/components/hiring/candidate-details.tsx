@@ -51,10 +51,10 @@ function Block({
   return (
     <section
       data-testid={testId}
-      className="animate-fade-up rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6"
+      className="animate-fade-up rounded-panel border border-line bg-raised/60 p-5 sm:p-6"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <h2 className="font-display mb-4 text-2xl font-extrabold tracking-tight">{title}</h2>
+      <h2 className="font-display mb-4 text-2xl font-bold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -97,17 +97,17 @@ function Overview({
   const { candidate } = data;
 
   return (
-    <section className="animate-fade-up overflow-hidden rounded-[24px] border border-line bg-raised/60">
+    <section className="animate-fade-up overflow-hidden rounded-sheet border border-line bg-raised/60">
       <div className="flex flex-wrap items-start gap-5 p-5 sm:p-7">
         <span
           aria-hidden
-          className="font-display grid size-20 shrink-0 place-items-center rounded-3xl text-4xl font-extrabold text-on-accent"
+          className="font-display grid size-20 shrink-0 place-items-center rounded-3xl text-4xl font-bold text-on-accent"
           style={{ background: avatarColor(candidate.fullName) }}
         >
           {candidate.fullName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
+          <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">
             {candidate.fullName}
           </h1>
           <p className="mt-2 text-lg text-muted">
@@ -136,7 +136,7 @@ function Overview({
         <div className="flex items-center gap-4">
           {data.score !== null && (
             <p className="text-right">
-              <span className="font-display flex items-center justify-end gap-1.5 text-4xl font-extrabold text-status-screening">
+              <span className="font-display flex items-center justify-end gap-1.5 text-4xl font-bold text-status-screening">
                 <Star aria-hidden className="size-7 fill-current" />
                 {data.score.toFixed(1)}
               </span>
@@ -514,11 +514,11 @@ export function CandidateDetails({
   if (isPending) {
     return (
       <div className="space-y-4 p-4 sm:p-6" role="status" aria-label="Loading person">
-        <Skeleton className="h-52 rounded-[24px]" />
+        <Skeleton className="h-52 rounded-sheet" />
         <div className="grid gap-4 xl:grid-cols-3">
-          <Skeleton className="h-72 rounded-[20px]" />
-          <Skeleton className="h-72 rounded-[20px]" />
-          <Skeleton className="h-72 rounded-[20px]" />
+          <Skeleton className="h-72 rounded-panel" />
+          <Skeleton className="h-72 rounded-panel" />
+          <Skeleton className="h-72 rounded-panel" />
         </div>
       </div>
     );

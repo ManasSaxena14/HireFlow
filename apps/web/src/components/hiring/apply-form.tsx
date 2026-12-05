@@ -99,10 +99,10 @@ export function ApplyForm({
   if (done) {
     return (
       <div role="status" className="animate-pop-in py-10 text-center">
-        <span className="glow-button mx-auto grid size-20 place-items-center rounded-3xl bg-accent text-on-accent">
+        <span className="animate-pop-in mx-auto grid size-20 place-items-center rounded-3xl border border-accent/30 bg-accent-soft text-accent shadow-[0_0_50px_-8px_rgb(255_75_50/0.55)]">
           <CircleCheck aria-hidden className="size-10" />
         </span>
-        <p className="font-display mt-6 text-4xl font-extrabold tracking-tight">You applied!</p>
+        <p className="font-display mt-6 text-4xl font-bold tracking-tight">You applied!</p>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
           {companyName} got your application for {jobTitle}. We also sent you an email.
         </p>

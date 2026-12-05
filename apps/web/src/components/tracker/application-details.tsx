@@ -34,10 +34,10 @@ function errorText(error: unknown): string {
 function Block({ title, children, delay }: { title: string; children: ReactNode; delay: number }) {
   return (
     <section
-      className="animate-fade-up rounded-[20px] border border-line bg-raised/60 p-5"
+      className="animate-fade-up rounded-panel border border-line bg-raised/60 p-5"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <h3 className="font-display mb-4 text-xl font-extrabold tracking-tight">{title}</h3>
+      <h3 className="font-display mb-4 text-xl font-bold tracking-tight">{title}</h3>
       {children}
     </section>
   );
@@ -237,8 +237,8 @@ export function ApplicationDetails({
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 
   const overview = (
-    <section className="animate-fade-up rounded-[20px] border border-line bg-raised/60 p-5 sm:p-6">
-      <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight">
+    <section className="animate-fade-up rounded-panel border border-line bg-raised/60 p-5 sm:p-6">
+      <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight">
         {data.title}
       </h1>
       <p className="mt-1.5 text-lg text-muted">{data.companyName}</p>
