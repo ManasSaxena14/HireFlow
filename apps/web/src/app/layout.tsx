@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: { default: 'HireFlow', template: '%s | HireFlow' },
   description: 'Two-sided hiring platform',
 };
+
+export const viewport: Viewport = { themeColor: '#131518', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
