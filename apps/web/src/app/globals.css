@@ -1002,35 +1002,36 @@
   }
 }
 
+/* The stage roll: each label slides up through the clipped pill, with no fade, so the text is
+   always at full colour. A label that has left at the top jumps below, out of sight, to come
+   back in from the bottom. */
 @keyframes sync-stage-applied {
   0%,
   13%,
   88%,
   100% {
-    opacity: 1;
     transform: none;
   }
   15%,
-  86% {
-    opacity: 0;
+  85.9% {
     transform: translateY(-100%);
+  }
+  86% {
+    transform: translateY(100%);
   }
 }
 
 @keyframes sync-stage-interview {
   0%,
   13% {
-    opacity: 0;
     transform: translateY(100%);
   }
   15%,
   46% {
-    opacity: 1;
     transform: none;
   }
   48%,
   100% {
-    opacity: 0;
     transform: translateY(-100%);
   }
 }
@@ -1038,17 +1039,14 @@
 @keyframes sync-stage-offer {
   0%,
   46% {
-    opacity: 0;
     transform: translateY(100%);
   }
   48%,
   86% {
-    opacity: 1;
     transform: none;
   }
   88%,
   100% {
-    opacity: 0;
     transform: translateY(-100%);
   }
 }

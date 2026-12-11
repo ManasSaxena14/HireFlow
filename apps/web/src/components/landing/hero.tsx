@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { Logo } from '@/components/logo';
 import { buttonClass } from '@/components/ui/button';
+import { afterLoad } from '@/lib/after-load';
 import { NAV_LINKS } from './nav-links';
 
 /** Lets the scene follow the mouse. It sways slowly when the mouse is away. */
@@ -60,17 +61,24 @@ function usePointerScene() {
     };
 
     // Stops the work when the hero has scrolled out of view.
+    let started = false;
     const observer = new IntersectionObserver(([entry]) => {
       visible = Boolean(entry?.isIntersecting);
-      if (visible && !frame) frame = requestAnimationFrame(tick);
+      if (started && visible && !frame) frame = requestAnimationFrame(tick);
     });
     observer.observe(scene);
 
     scene.addEventListener('pointermove', onMove);
     scene.addEventListener('pointerleave', onLeave);
-    frame = requestAnimationFrame(tick);
+    // The sway is slow, so starting it once the page has loaded is not visible, and the
+    // page becomes usable sooner.
+    const cancelStart = afterLoad(() => {
+      started = true;
+      if (visible && !frame) frame = requestAnimationFrame(tick);
+    });
 
     return () => {
+      cancelStart();
       cancelAnimationFrame(frame);
       observer.disconnect();
       scene.removeEventListener('pointermove', onMove);

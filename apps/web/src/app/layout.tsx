@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { SITE_URL } from '@/lib/site-url';
 import './globals.css';
 
 const schibsted = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-schibsted' });
@@ -9,6 +10,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-br
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: 'HireFlow', template: '%s | HireFlow' },
   description: 'Two-sided hiring platform',
 };
