@@ -472,10 +472,10 @@ export function Hero() {
               {link.label}
             </a>
           ))}
-          <Link href="/login" className={buttonClass('ghost')}>
+          <Link href="/login" prefetch={false} className={buttonClass('ghost')}>
             Sign in
           </Link>
-          <Link href="/register" className={buttonClass('primary')}>
+          <Link href="/register" prefetch={false} className={buttonClass('primary')}>
             Start free
           </Link>
         </nav>
@@ -535,7 +535,11 @@ export function Hero() {
           </p>
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-3 [animation-delay:0.9s]">
             <Magnetic>
-              <Link href="/register" className={`${buttonClass('primary', 'xl')} shine group`}>
+              <Link
+                href="/register"
+                prefetch={false}
+                className={`${buttonClass('primary', 'xl')} shine group`}
+              >
                 Start free
                 <ArrowRight
                   aria-hidden

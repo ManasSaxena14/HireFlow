@@ -507,7 +507,11 @@ function FinalCall() {
         </span>
       </h2>
       <div className="reveal relative mt-12" style={stagger(2)}>
-        <Link href="/register" className={`${buttonClass('dark', 'xl')} shine group`}>
+        <Link
+          href="/register"
+          prefetch={false}
+          className={`${buttonClass('dark', 'xl')} shine group`}
+        >
           Create your free account
           <ArrowRight
             aria-hidden
@@ -581,7 +585,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
       {inner}
     </a>
   ) : (
-    <Link href={href} className={style}>
+    <Link href={href} prefetch={false} className={style}>
       {inner}
     </Link>
   );

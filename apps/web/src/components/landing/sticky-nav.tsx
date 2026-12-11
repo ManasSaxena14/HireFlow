@@ -42,7 +42,7 @@ export function StickyNav() {
             {link.label}
           </a>
         ))}
-        <Link href="/register" className={`${buttonClass('primary', 'sm')} ml-2`}>
+        <Link href="/register" prefetch={false} className={`${buttonClass('primary', 'sm')} ml-2`}>
           Start free
         </Link>
       </nav>

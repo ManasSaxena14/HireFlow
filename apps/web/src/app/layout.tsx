@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { Providers } from '@/components/providers';
+import { PointerGlow } from '@/components/pointer-glow';
+import { WakingNote } from '@/components/waking-note';
 import { SITE_URL } from '@/lib/site-url';
 import './globals.css';
 
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <PointerGlow />
+        {children}
+        <WakingNote />
       </body>
     </html>
   );
