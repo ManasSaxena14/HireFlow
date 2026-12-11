@@ -85,11 +85,6 @@ async function whileWaking(
   }
 }
 
-/** Starts waking the server as soon as a page opens, while the person is still reading. */
-export function wakeServer(): void {
-  void fetch('/api/v1/health', { cache: 'no-store' }).catch(() => undefined);
-}
-
 /**
  * Gives the short-lived Neon Auth token for the signed-in person. It is set while someone is
  * signed in, so a visitor who is not signed in never asks Neon Auth for a session.

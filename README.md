@@ -96,15 +96,15 @@ flowchart LR
 
 ## Tech stack
 
-| Layer   | Technology                                                                              |
-| ------- | --------------------------------------------------------------------------------------- |
-| Web     | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, dnd-kit, React Hook Form, Luxon   |
-| API     | NestJS 12, Kysely, zod, jose, pino                                                      |
-| Auth    | Neon Auth (managed Better Auth) with 6-digit email codes                                |
-| Data    | PostgreSQL 15+, node-pg-migrate (12 reversible SQL migrations), pg-boss                 |
-| Worker  | Node.js, nodemailer, unpdf and fflate for reading resumes                               |
-| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, Vitest, Supertest, Playwright, k6 |
-| Hosting | Vercel (web), Render (API and worker), Neon (database and auth), GitHub Actions (CI)    |
+| Layer   | Technology                                                                            |
+| ------- | ------------------------------------------------------------------------------------- |
+| Web     | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, dnd-kit, React Hook Form, Luxon |
+| API     | NestJS 12, Kysely, zod, jose, pino                                                    |
+| Auth    | Neon Auth (managed Better Auth) with 6-digit email codes                              |
+| Data    | PostgreSQL 15+, node-pg-migrate (12 reversible SQL migrations), pg-boss               |
+| Worker  | Node.js, nodemailer, unpdf and fflate for reading resumes                             |
+| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, Vitest, Supertest, Playwright   |
+| Hosting | Vercel (web), Render (API and worker), Neon (database and auth), GitHub Actions (CI)  |
 
 ## Getting started
 
@@ -188,7 +188,6 @@ The API and worker check their settings on start and stop with a clear message i
 | API     | Vitest, Supertest | 315   | Every route with every role, cross-company access, uploads, booking races, auth tokens |
 | Worker  | Vitest            | 58    | Reminders, email delivery, job board adapters, alerts, resume reading                  |
 | Browser | Playwright        | 30    | Sign-up with email codes, password reset, both user journeys, booking, live boards     |
-| Load    | k6                | 2     | Read-heavy and mixed traffic, with speed targets as pass or fail                       |
 
 Tests run against a real PostgreSQL database and never call the network. Job board tests replay recorded responses. API line coverage is 96.7%.
 
@@ -270,7 +269,7 @@ Run `pnpm db:migrate` against the live database when a release adds a migration.
 │   ├── shared/           Schemas, types, skills list and resume scoring used by every app
 │   ├── config/           Shared TypeScript settings
 │   └── local-auth/       Offline stand-in for Neon Auth, for development and tests only
-├── scripts/              Local database, seeding, production start, keep-alive and load tests
+├── scripts/              Local database, seeding, production start, and keep-alive
 ├── .github/              CI, keep-alive schedule, issue and pull request templates
 └── render.yaml           Render Blueprint
 ```

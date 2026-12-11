@@ -11,7 +11,6 @@ import {
 } from './enums.js';
 
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
-export const RESUME_EXTENSIONS = ['pdf', 'docx'] as const;
 
 const optionalText = (max: number) =>
   z

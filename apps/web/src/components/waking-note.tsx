@@ -2,19 +2,16 @@
 
 import { LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { onServerWaking, wakeServer } from '@/lib/api';
+import { onServerWaking } from '@/lib/api';
 
 /**
- * Wakes the server when any page opens, and shows a small note if a request has to wait
- * for it. On a free host the server sleeps when nobody uses it, and waking takes a moment.
+ * Shows a small note if a request has to wait for the server. The root layout starts waking it
+ * as soon as any page arrives. On a free host the server sleeps when nobody uses it, and waking takes a moment.
  */
 export function WakingNote() {
   const [waking, setWaking] = useState(false);
 
-  useEffect(() => {
-    wakeServer();
-    return onServerWaking(setWaking);
-  }, []);
+  useEffect(() => onServerWaking(setWaking), []);
 
   if (!waking) return null;
   return (

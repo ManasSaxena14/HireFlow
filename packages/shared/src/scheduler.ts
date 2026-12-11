@@ -8,7 +8,6 @@ export const MIN_INTERVIEW_MINUTES = 15;
 export const MAX_INTERVIEW_MINUTES = 480;
 export const MAX_OFFERED_SLOTS = 10;
 export const MAX_SUGGEST_DAYS = 31;
-export const SLOT_STEP_MINUTES = 15;
 export const MAX_SUGGESTED_SLOTS = 50;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

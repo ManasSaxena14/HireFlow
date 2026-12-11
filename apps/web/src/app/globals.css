@@ -78,12 +78,10 @@
   --animate-ring: bell-ring 9s ease-in-out 1.6s infinite;
   --animate-drift: drift 24s ease-in-out infinite;
   --animate-nudge: nudge 2.2s ease-in-out infinite;
-  --animate-glow: glow 9s ease-in-out infinite;
   --animate-page: page-in 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-card-in: card-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) backwards;
   --animate-station: station 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
   --animate-rail-in: rail-in 0.9s cubic-bezier(0.77, 0, 0.175, 1) both;
-  --animate-grow: grow 1s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-toast-in: toast-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 
   @keyframes rise {
@@ -335,18 +333,6 @@
     }
   }
 
-  @keyframes glow {
-    0%,
-    100% {
-      opacity: 0.65;
-      scale: 1;
-    }
-    50% {
-      opacity: 1;
-      scale: 1.1;
-    }
-  }
-
   @keyframes page-in {
     from {
       opacity: 0;
@@ -379,12 +365,6 @@
     from {
       opacity: 0;
       transform: translateY(10px) scale(0.97);
-    }
-  }
-
-  @keyframes grow {
-    from {
-      width: 0;
     }
   }
 
@@ -509,12 +489,6 @@
   .depth-light {
     transform: translate(calc(var(--mx, 0) * 50vw), calc(var(--my, 0) * 50vh));
     will-change: transform;
-  }
-  .depth-orb {
-    transform: translate(calc(var(--mx, 0) * 50px), calc(var(--my, 0) * 40px));
-  }
-  .depth-orb-far {
-    transform: translate(calc(var(--mx, 0) * -35px), calc(var(--my, 0) * -25px));
   }
 
   /* Hero background: a night sky, a grid floor moving towards you, and a glowing horizon. */

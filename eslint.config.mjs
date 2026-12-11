@@ -45,12 +45,5 @@ export default tseslint.config(
       },
     },
   },
-  {
-    // The load tests run inside k6, which gives them these globals.
-    files: ['scripts/load/**/*.js'],
-    languageOptions: {
-      globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly', open: 'readonly' },
-    },
-  },
   prettier,
 );
