@@ -14,7 +14,11 @@ const WAKE_BACKEND = `(function () {
   var last = 0;
   function wake() {
     last = Date.now();
-    fetch('/api/v1/ready').catch(function () {});
+    fetch('/api/v1/ready')
+      .then(function (response) {
+        if (response.ok) window.__hireflowAwakeAt = Date.now();
+      })
+      .catch(function () {});
   }
   wake();
   document.addEventListener('visibilitychange', function () {

@@ -41,7 +41,32 @@ const isStartingUp = (response: Response) =>
   STARTING_UP.has(response.status) ||
   (response.status === 500 && !response.headers.get('content-type')?.includes('application/json'));
 
-type WakeListener = (waking: boolean) => void;
+/**
+ * While the server may be asleep, a request that takes longer than this shows the note. A
+ * sleeping free server often just holds the request open while it wakes, with no error at all.
+ */
+const SLOW_MS = 1200;
+/** The host puts the server to sleep after 15 quiet minutes, so after 10 it may be asleep. */
+const AWAKE_FOR_MS = 10 * 60_000;
+/** When the server last gave a real answer, to this code or to the wake-up in the page head. */
+let lastAnswerAt = 0;
+
+declare global {
+  interface Window {
+    /** Set by the wake-up script in the root layout when the server answers that it is ready. */
+    __hireflowAwakeAt?: number;
+  }
+}
+
+const seemsAwake = () =>
+  Date.now() - Math.max(lastAnswerAt, globalThis.window?.__hireflowAwakeAt ?? 0) < AWAKE_FOR_MS;
+
+/**
+ * What the screen should say: the server is starting, it has just finished starting, or
+ * nothing. A server that is already awake never shows anything.
+ */
+export type ServerNote = 'waking' | 'ready' | 'none';
+type WakeListener = (note: ServerNote) => void;
 const wakeListeners = new Set<WakeListener>();
 let waitingRequests = 0;
 
@@ -55,7 +80,26 @@ function setWaiting(change: 1 | -1) {
   const before = waitingRequests > 0;
   waitingRequests += change;
   const after = waitingRequests > 0;
-  if (before !== after) for (const listener of wakeListeners) listener(after);
+  if (before === after) return;
+  const note: ServerNote = after ? 'waking' : seemsAwake() ? 'ready' : 'none';
+  for (const listener of wakeListeners) listener(note);
+}
+
+/** One request's part in the note: shown at most once, and taken back when it ends. */
+function waitingNote() {
+  let shown = false;
+  return {
+    show() {
+      if (shown) return;
+      shown = true;
+      setWaiting(1);
+    },
+    hide() {
+      if (!shown) return;
+      shown = false;
+      setWaiting(-1);
+    },
+  };
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,25 +107,17 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Runs the request again while the server is starting up. A clear answer ends it at once. */
 async function whileWaking(
   attempt: () => Promise<Response>,
-  tryAgain: (response: Response) => boolean = isStartingUp,
+  note: ReturnType<typeof waitingNote>,
 ): Promise<Response> {
-  let waiting = false;
-  try {
-    for (let index = 0; ; index++) {
-      try {
-        const response = await attempt();
-        if (!tryAgain(response) || index === WAKE_DELAYS_MS.length) return response;
-      } catch (error) {
-        if (index === WAKE_DELAYS_MS.length) throw error;
-      }
-      if (!waiting) {
-        waiting = true;
-        setWaiting(1);
-      }
-      await sleep(WAKE_DELAYS_MS[index] as number);
+  for (let index = 0; ; index++) {
+    try {
+      const response = await attempt();
+      if (!isStartingUp(response) || index === WAKE_DELAYS_MS.length) return response;
+    } catch (error) {
+      if (index === WAKE_DELAYS_MS.length) throw error;
     }
-  } finally {
-    if (waiting) setWaiting(-1);
+    note.show();
+    await sleep(WAKE_DELAYS_MS[index] as number);
   }
 }
 
@@ -103,7 +139,7 @@ async function send(path: string, options: RequestOptions, fresh = false): Promi
   // The browser sets the type itself for a form, because it has to add the boundary.
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  return fetch(`/api/v1${path}`, {
+  const response = await fetch(`/api/v1${path}`, {
     method: options.method ?? 'GET',
     headers,
     credentials: 'same-origin',
@@ -113,6 +149,8 @@ async function send(path: string, options: RequestOptions, fresh = false): Promi
         ? undefined
         : JSON.stringify(options.body),
   });
+  if (!isStartingUp(response)) lastAnswerAt = Date.now();
+  return response;
 }
 
 async function toError(response: Response): Promise<ApiError> {
@@ -128,10 +166,31 @@ async function toError(response: Response): Promise<ApiError> {
 }
 
 async function request(path: string, options: RequestOptions): Promise<Response> {
+  const note = waitingNote();
+  // Only while the server may be asleep. If it has answered anything else in the meantime, it is
+  // awake and this request is just slow, so nothing shows.
+  const slow = seemsAwake()
+    ? undefined
+    : setTimeout(() => {
+        if (!seemsAwake()) note.show();
+      }, SLOW_MS);
+  try {
+    return await answer(path, options, note);
+  } finally {
+    clearTimeout(slow);
+    note.hide();
+  }
+}
+
+async function answer(
+  path: string,
+  options: RequestOptions,
+  note: ReturnType<typeof waitingNote>,
+): Promise<Response> {
   // Reads are safe to repeat. A change is sent once, so it can never be saved twice.
   let response =
     (options.method ?? 'GET') === 'GET'
-      ? await whileWaking(() => send(path, options))
+      ? await whileWaking(() => send(path, options), note)
       : await send(path, options);
 
   // The token may have run out a moment ago. Ask Neon Auth for a new one and try once more.

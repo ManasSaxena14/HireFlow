@@ -92,7 +92,40 @@ test('a sleeping server is waited for, with a note on screen', async ({ page }) 
   await expect(page.getByText('Starting the server.')).toBeVisible();
   await expect(page.getByTestId('stats')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Starting the server.')).toBeHidden();
+  // Once it answers, a short note says it is ready, and then goes away.
+  await expect(page.getByText('The server is ready.')).toBeVisible();
+  await expect(page.getByText('The server is ready.')).toBeHidden({ timeout: 10_000 });
   expect(calls).toBeGreaterThanOrEqual(3);
+});
+
+test('a server that holds requests while it wakes shows the note, then says it is ready', async ({
+  page,
+}) => {
+  await registerNewUser(page);
+  // A sleeping free host often just holds requests open until it is up, with no error at all.
+  await page.route('**/api/v1/**', async (route) => {
+    if (route.request().url().includes('/api/v1/ready')) return route.abort();
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.getByText('Starting the server.')).toBeVisible();
+  // The note changes as soon as the first request is answered, before the rest of the page.
+  await expect(page.getByText('The server is ready.')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Starting the server.')).toBeHidden();
+  await expect(page.getByTestId('stats')).toBeVisible({ timeout: 20_000 });
+});
+
+test('an awake server shows no note, even when a request is slow', async ({ page }) => {
+  await registerNewUser(page);
+  await page.route('**/api/v1/tracker/stats', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.getByTestId('stats')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Starting the server.')).toHaveCount(0);
+  await expect(page.getByText('The server is ready.')).toHaveCount(0);
 });
 
 test('a wrong code is refused, and a new code works', async ({ page }) => {
