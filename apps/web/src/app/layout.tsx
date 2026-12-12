@@ -10,6 +10,18 @@ const schibsted = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-schi
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
+const WAKE_BACKEND = `(function () {
+  var last = 0;
+  function wake() {
+    last = Date.now();
+    fetch('/api/v1/ready').catch(function () {});
+  }
+  wake();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - last > 600000) wake();
+  });
+})();`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'HireFlow', template: '%s | HireFlow' },
@@ -23,14 +35,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${schibsted.variable} ${bricolage.variable} ${jetbrains.variable}`}>
       <head>
         {/*
-          Starts waking the backend the moment a page arrives, before the app's code has loaded,
-          so a sleeping free server is already starting while the person reads.
+          Nothing keeps the free backend awake around the clock. Instead, this wakes it, and the
+          database with it, the moment someone opens any page, before the app's code has loaded,
+          so it is already starting while the person reads. If they come back to the tab after
+          10 minutes or more, it asks again, since the backend may have gone back to sleep.
         */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "fetch('/api/v1/ready',{cache:'no-store'}).catch(function(){})",
-          }}
-        />
+        {/*
+          The browser starts this request as soon as it sees the page, without waiting for the
+          stylesheets above the script. The script's first ask then reuses it.
+        */}
+        <link rel="preload" href="/api/v1/ready" as="fetch" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: WAKE_BACKEND }} />
       </head>
       <body>
         <PointerGlow />

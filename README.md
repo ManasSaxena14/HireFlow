@@ -230,28 +230,14 @@ CI runs on every push and pull request. It runs a dependency audit, lint, format
 
 **Neon Auth.** Turn on email sign-in with a required 6-digit code, add the web address to the trusted domains, set your own SMTP server, and turn off "Allow localhost" once the site is live.
 
-### Staying awake on free plans
+### Waking on visit
 
-Render's free plan puts the backend to sleep after 15 minutes with no requests, and a wake takes up to a minute. While the backend is awake, its job queue keeps the Neon database awake too. Render's 750 free hours a month cover the whole month, so Neon's free 100 compute hours (about 400 awake hours at the smallest size) set the limit.
+Render's free plan puts the backend to sleep after 15 minutes with no requests, and Neon pauses the database soon after. Nothing keeps them awake around the clock. Instead, they start the moment someone opens the site:
 
-The workflow in `.github/workflows/keep-alive.yml` runs `scripts/keep-alive.mjs`, which asks `/api/v1/ready` (backend and database) every 10 minutes during the busiest hours:
-
-- **Busy hours first.** The awake hours are built around the core hours on weekdays (09:00 to 19:00 in India by default) and widened at both ends, more into the evening, which also reaches the US morning. Weekends get half as many hours, so weekdays get more. Asks start 15 minutes early, so the first visitor never waits for a wake.
-- **As many hours as the free plan allows.** Each run reads Neon's usage for the month and spreads what is left over the remaining days, keeping 8% for visits at other times. A fresh month gives about 13 hours on weekdays (about 07:55 to 21:15 in India) and 6.5 on weekends.
-- **A relay, not a schedule.** GitHub runs schedules late and drops many of them, so one run stays on duty for about five and a half hours and then starts the next run itself. The schedule only restarts the relay if it ever breaks.
-
-To set it up, add these in the repository's **Settings → Secrets and variables → Actions**:
-
-| Kind     | Name                 | Value                                                 |
-| -------- | -------------------- | ----------------------------------------------------- |
-| Secret   | `RENDER_BACKEND_URL` | The Render address (required)                         |
-| Secret   | `NEON_API_KEY`       | A Neon API key, to read this month's usage            |
-| Variable | `NEON_PROJECT_ID`    | The Neon project id                                   |
-| Variable | `KEEP_ALIVE_TZ`      | Time zone of the core hours, default `Asia/Kolkata`   |
-| Variable | `KEEP_ALIVE_CORE`    | Core hours, default `09:00-19:00`                     |
-| Variable | `KEEP_ALIVE_WEEKEND` | Share of a weekday's hours on weekends, default `0.5` |
-
-Without the Neon key it uses 12 hours on weekdays and 6 on weekends, which fits the free plan. To see the plan for the coming week, run `KEEP_ALIVE_DRY_RUN=1 RENDER_BACKEND_URL=x node scripts/keep-alive.mjs`. Start the relay once by hand from the Actions tab (**Keep the backend awake → Run workflow**). GitHub turns off scheduled workflows in a public repository after 60 days without commits, so if the repository goes quiet, turn it back on from the same page.
+- Every page carries a tiny script at the top of its `<head>` that asks `/api/v1/ready` as soon as the page starts to load, before any of the app's code. That request wakes the backend, and the readiness check wakes the database with it.
+- The backend opens its first database connection as soon as it starts listening, and the background worker starts only after the API is ready, so the API answers first.
+- If the person leaves the tab and comes back after 10 minutes or more, the page asks again, so the backend is already starting before they click anything.
+- While a request waits for the wake, the page shows a short "Starting the server" note.
 
 ### Releasing
 
@@ -269,8 +255,8 @@ Run `pnpm db:migrate` against the live database when a release adds a migration.
 │   ├── shared/           Schemas, types, skills list and resume scoring used by every app
 │   ├── config/           Shared TypeScript settings
 │   └── local-auth/       Offline stand-in for Neon Auth, for development and tests only
-├── scripts/              Local database, seeding, production start, and keep-alive
-├── .github/              CI, keep-alive schedule, issue and pull request templates
+├── scripts/              Local database, seeding and production start
+├── .github/              CI, issue and pull request templates
 └── render.yaml           Render Blueprint
 ```
 
@@ -280,7 +266,7 @@ The API spec in `apps/api/openapi.json` is generated from the code with `pnpm --
 
 - Rate limits are kept in memory, so they assume one API instance.
 - Resumes are stored on the server's disk. Render's free plan wipes it on restart, so durable storage needs a paid disk or an object store.
-- Outside the keep-alive hours, reminders and alerts wait until the server next wakes.
+- While nobody uses the site, the server sleeps, so reminders and alerts wait until the next visit wakes it.
 - Interviews have one interviewer. Free-time search covers up to five people, but panel interviews are not built.
 - Weekly numbers use UTC weeks.
 
