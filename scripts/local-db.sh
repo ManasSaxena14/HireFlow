@@ -1,10 +1,13 @@
 #!/bin/sh
-# Runs a private PostgreSQL database for development from .pgdata/ on port 5433.
+# Runs a private PostgreSQL database for development on port 5433.
 # It does not touch any other database on your computer.
+#
+# The data lives in ~/.hireflow/pgdata, outside the project. A project folder synced by iCloud
+# Drive, Dropbox or OneDrive gets copies of open database files ("pg_internal 2.init"), which can
+# break the database. Set HIREFLOW_DB_DIR to keep it somewhere else.
 set -e
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DATA="$ROOT/.pgdata"
+DATA="${HIREFLOW_DB_DIR:-$HOME/.hireflow/pgdata}"
 PORT="${HIREFLOW_DB_PORT:-5433}"
 
 # On macOS, PostgreSQL will not start without a valid locale.
@@ -18,8 +21,9 @@ command -v pg_ctl >/dev/null 2>&1 || {
 case "$1" in
   start)
     if [ ! -f "$DATA/PG_VERSION" ]; then
+      mkdir -p "$(dirname "$DATA")"
       initdb -D "$DATA" --username=hireflow --auth=trust --encoding=UTF8 >/dev/null
-      echo "Created database cluster in .pgdata"
+      echo "Created database cluster in $DATA"
     fi
     if pg_ctl -D "$DATA" status >/dev/null 2>&1; then
       echo "PostgreSQL is already running on port $PORT"

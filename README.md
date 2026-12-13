@@ -118,14 +118,14 @@ database traffic low while nobody is using the site.
 ### Prerequisites
 
 - Node.js 22 or newer, and Corepack for the right pnpm version: `corepack enable`
-- PostgreSQL is not needed separately. `pnpm db:start` runs a private copy on port 5433.
+- PostgreSQL 15 or newer installed (macOS: `brew install postgresql@16`). `pnpm db:start` runs a private copy on port 5433, with its data in `~/.hireflow/pgdata`, outside the project, so a folder synced by iCloud Drive or Dropbox cannot damage it.
 
 ### Run locally
 
 ```bash
 pnpm install
 cp .env.example .env          # then set NEON_AUTH_COOKIE_SECRET and LINK_SECRET
-pnpm db:start                 # private PostgreSQL in .pgdata/
+pnpm db:start                 # private PostgreSQL, data in ~/.hireflow/pgdata
 pnpm db:create                # development and test databases
 pnpm db:migrate               # apply the schema
 pnpm db:seed                  # optional: a demo company with jobs, people and an interview
