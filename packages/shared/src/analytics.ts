@@ -48,6 +48,36 @@ export interface SourcesReport {
   sources: { source: string; applications: number; hires: number }[];
 }
 
+/** One person a company hired, with how long it took from applying. */
+export interface PastHire {
+  applicationId: string;
+  candidateName: string;
+  candidateEmail: string;
+  appliedAt: string;
+  hiredAt: string;
+  days: number;
+  /** The team member who moved them to hired, when known. */
+  hiredBy: string | null;
+}
+
+/** A finished hiring round: a job that is closed, or that has hired someone. */
+export interface PastRecruitment {
+  jobId: string;
+  title: string;
+  location: string | null;
+  status: 'draft' | 'open' | 'closed';
+  openedAt: string | null;
+  closedAt: string | null;
+  applicants: number;
+  interviewed: number;
+  notSelected: number;
+  hires: PastHire[];
+}
+
+export interface PastHiresReport {
+  rounds: PastRecruitment[];
+}
+
 export const auditLogQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().min(1).max(200).optional(),

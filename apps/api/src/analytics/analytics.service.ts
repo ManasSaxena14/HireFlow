@@ -4,6 +4,7 @@ import {
   type AnalyticsRange,
   FUNNEL_STEPS,
   type FunnelReport,
+  type PastHiresReport,
   type SourcesReport,
   type TimeToHireReport,
 } from '@hireflow/shared';
@@ -12,6 +13,7 @@ import { sql } from 'kysely';
 import { Database } from '../database/database.js';
 
 const DEFAULT_DAYS = 90;
+const PAST_ROUNDS_SHOWN = 50;
 const roundDays = (value: number | string | null) =>
   value === null ? null : Math.round(Number(value) * 10) / 10;
 
@@ -109,6 +111,96 @@ export class AnalyticsService {
       fastestDays: roundDays(totals.fastest),
       slowestDays: roundDays(totals.slowest),
       byJob: byJob.map(({ median, ...row }) => ({ ...row, medianDays: roundDays(median) ?? 0 })),
+    };
+  }
+
+  /**
+   * Finished hiring rounds, newest first: jobs that are closed or have hired someone, with who
+   * was hired and how many people took part. Not limited to a date range, as it is a record.
+   */
+  async pastHires(companyId: string): Promise<PastHiresReport> {
+    const { rows: rounds } = await sql<{
+      jobId: string;
+      title: string;
+      location: string | null;
+      status: 'draft' | 'open' | 'closed';
+      openedAt: Date | null;
+      closedAt: Date | null;
+      applicants: number;
+      interviewed: number;
+      notSelected: number;
+      lastHireAt: Date | null;
+    }>`
+      WITH reached AS (
+        SELECT a.id, a.job_id, cur.kind AS current,
+               bool_or(s.kind IN ('interview', 'offer', 'hired')) AS interviewed
+          FROM applications a
+          JOIN pipeline_stages cur ON cur.id = a.stage_id
+          LEFT JOIN application_stage_events e ON e.application_id = a.id
+          LEFT JOIN pipeline_stages s ON s.id = coalesce(e.to_stage_id, a.stage_id)
+         WHERE a.company_id = ${companyId}
+         GROUP BY a.id, a.job_id, cur.kind
+      )
+      SELECT j.id AS "jobId", j.title, j.location, j.status,
+             j.published_at AS "openedAt", j.closed_at AS "closedAt",
+             count(r.id)::int AS applicants,
+             count(r.id) FILTER (WHERE r.interviewed)::int AS interviewed,
+             count(r.id) FILTER (WHERE r.current = 'rejected')::int AS "notSelected",
+             max(a.decided_at) FILTER (WHERE r.current = 'hired') AS "lastHireAt"
+        FROM jobs j
+        LEFT JOIN reached r ON r.job_id = j.id
+        LEFT JOIN applications a ON a.id = r.id
+       WHERE j.company_id = ${companyId}
+       GROUP BY j.id
+      HAVING j.status = 'closed' OR bool_or(r.current = 'hired')
+       ORDER BY greatest(j.closed_at, max(a.decided_at) FILTER (WHERE r.current = 'hired')) DESC
+                NULLS LAST, j.title
+       LIMIT ${PAST_ROUNDS_SHOWN}`.execute(this.db);
+    if (rounds.length === 0) return { rounds: [] };
+
+    const { rows: hires } = await sql<{
+      jobId: string;
+      applicationId: string;
+      candidateName: string;
+      candidateEmail: string;
+      appliedAt: Date;
+      hiredAt: Date;
+      days: string;
+      hiredBy: string | null;
+    }>`
+      SELECT a.job_id AS "jobId", a.id AS "applicationId", c.full_name AS "candidateName",
+             c.email AS "candidateEmail", a.applied_at AS "appliedAt",
+             coalesce(a.decided_at, a.applied_at) AS "hiredAt",
+             extract(epoch FROM coalesce(a.decided_at, a.applied_at) - a.applied_at) / 86400 AS days,
+             (SELECT u.full_name
+                FROM application_stage_events e
+                JOIN users u ON u.id = e.actor_id
+               WHERE e.application_id = a.id AND e.to_stage_id = a.stage_id
+               ORDER BY e.created_at DESC
+               LIMIT 1) AS "hiredBy"
+        FROM applications a
+        JOIN pipeline_stages s ON s.id = a.stage_id
+        JOIN candidates c ON c.id = a.candidate_id
+       WHERE a.company_id = ${companyId}
+         AND s.kind = 'hired'
+         AND a.job_id = ANY(${rounds.map((round) => round.jobId)}::uuid[])
+       ORDER BY a.decided_at DESC NULLS LAST, c.full_name`.execute(this.db);
+
+    const iso = (value: Date | null) => (value ? value.toISOString() : null);
+    return {
+      rounds: rounds.map(({ lastHireAt: _lastHireAt, ...round }) => ({
+        ...round,
+        openedAt: iso(round.openedAt),
+        closedAt: iso(round.closedAt),
+        hires: hires
+          .filter((hire) => hire.jobId === round.jobId)
+          .map(({ jobId: _jobId, ...hire }) => ({
+            ...hire,
+            appliedAt: hire.appliedAt.toISOString(),
+            hiredAt: hire.hiredAt.toISOString(),
+            days: roundDays(hire.days) ?? 0,
+          })),
+      })),
     };
   }
 

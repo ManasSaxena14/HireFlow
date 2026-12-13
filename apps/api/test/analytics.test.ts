@@ -231,6 +231,63 @@ describe('hiring numbers', () => {
     await ctx.http().get(path('sources')).expect(401);
   });
 
+  describe('past hires', () => {
+    it('lists finished hiring rounds with who was hired, newest first', async () => {
+      const closed = await addJob(companyId, 'Closed role');
+      await ctx.db
+        .updateTable('jobs')
+        .set({ status: 'closed', closedAt: new Date('2026-09-15T10:00:00Z') })
+        .where('id', '=', closed.id)
+        .execute();
+      await addPerson(closed, ['applied', 'rejected']);
+      // A job with nobody hired that is still open is not finished, so it is left out.
+      await addJob(companyId, 'Still open');
+
+      const { body } = await ctx.http().get(path('past-hires')).set(admin.auth).expect(200);
+      expect(body.rounds.map((round: { title: string }) => round.title)).toEqual([
+        'Designer',
+        'Backend',
+        'Closed role',
+      ]);
+      const [designer, backend, finished] = body.rounds;
+      expect(designer.hires).toHaveLength(1);
+      expect(designer.hires[0]).toMatchObject({
+        candidateName: 'Person',
+        days: 20,
+        hiredAt: '2026-10-21T10:00:00.000Z',
+        hiredBy: null,
+      });
+      expect(designer.hires[0].candidateEmail).toMatch(/@example\.com$/);
+      expect(backend).toMatchObject({ applicants: 5, interviewed: 3, notSelected: 2 });
+      expect(backend.hires.map((hire: { days: number }) => hire.days)).toEqual([10, 31]);
+      expect(finished).toMatchObject({
+        status: 'closed',
+        closedAt: '2026-09-15T10:00:00.000Z',
+        applicants: 1,
+        notSelected: 1,
+        hires: [],
+      });
+    });
+
+    it('is for company admins only, and only for their own company', async () => {
+      const recruiter = await signUp(ctx);
+      await ctx
+        .http()
+        .post(`/api/v1/companies/${companyId}/members`)
+        .set(admin.auth)
+        .send({ email: recruiter.email, role: 'recruiter' })
+        .expect(201);
+      await ctx.http().get(path('past-hires')).set(recruiter.auth).expect(403);
+      await ctx.http().get(path('past-hires')).expect(401);
+
+      const owner = await signUp(ctx);
+      const other = await createCompany(ctx, owner);
+      await ctx.http().get(path('past-hires', other)).set(admin.auth).expect(404);
+      const empty = await ctx.http().get(path('past-hires', other)).set(owner.auth).expect(200);
+      expect(empty.body).toEqual({ rounds: [] });
+    });
+  });
+
   it('refuses bad dates', async () => {
     for (const query of [
       { from: '2026-13-01' },

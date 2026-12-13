@@ -17,7 +17,9 @@ export function CompanyNav({ membership, many }: { membership: Membership; many:
     {
       href: `${base}/jobs`,
       label: 'Jobs',
-      active: !['team', 'interviews', 'availability', 'numbers', 'activity'].some(inSection),
+      active: !['team', 'interviews', 'availability', 'numbers', 'hires', 'activity'].some(
+        inSection,
+      ),
     },
     { href: `${base}/interviews`, label: 'Interviews', active: inSection('interviews') },
     { href: `${base}/availability`, label: 'My hours', active: inSection('availability') },
@@ -26,6 +28,7 @@ export function CompanyNav({ membership, many }: { membership: Membership; many:
       : []),
     ...(membership.role === 'admin'
       ? [
+          { href: `${base}/hires`, label: 'Past hires', active: inSection('hires') },
           { href: `${base}/team`, label: 'Team', active: inSection('team') },
           { href: `${base}/activity`, label: 'Activity', active: inSection('activity') },
         ]

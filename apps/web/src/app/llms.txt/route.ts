@@ -15,7 +15,7 @@ export function GET() {
 - [Create an account](${SITE_URL}/register): free, no card needed
 - [Sign in](${SITE_URL}/login)
 - Job board: every application moves from Saved to Applied, First round, Interview and Offer
-- Job feed and alerts: new jobs from public company job boards, checked every 30 minutes
+- Job feed and alerts: every open job companies post on HireFlow, with email alerts for new ones
 - Resume check: a 0 to 100 match score for any job, with the skills found and missing
 - Interview practice with spaced reviews, and interview booking
 
@@ -23,6 +23,7 @@ export function GET() {
 
 - Post jobs on a public careers page, review candidates on a shared board, score them with
   scorecards, and book interviews with the team
+- Hiring numbers, an activity log, and a record of past hires for company admins
 
 ## More
 

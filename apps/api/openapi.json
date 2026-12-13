@@ -473,6 +473,43 @@
         ]
       }
     },
+    "/companies/{cid}/analytics/past-hires": {
+      "get": {
+        "operationId": "Analytics_pastHires",
+        "tags": ["Analytics"],
+        "description": "Who: Company admin",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/companies/{cid}/analytics/sources": {
       "get": {
         "operationId": "Analytics_sources",

@@ -31,7 +31,7 @@ The app runs on free plans, so the first visit after a quiet spell can take up t
 - **Job board.** Drag applications across saved, applied, first round, interview, offer and rejected. Notes, tags, search, archive and a full history for each card.
 - **Live cards.** Apply to a company on HireFlow and the card follows their hiring process by itself, with a history line and a notification for each move.
 - **Reminders.** A follow-up 7 days after applying, custom reminders, and a notice a day and an hour before each interview, in the app and by email.
-- **Job feed and alerts.** New jobs from public company job boards every 30 minutes, with search by keyword, place and remote. Alerts send each new match once, or as a daily email at 8 am in your own time zone.
+- **Job feed and alerts.** Every open job posted by companies on HireFlow, with search by keyword, place and remote. Alerts send each new match once, or as a daily email at 8 am in your own time zone.
 - **Resume check.** Upload a PDF or Word resume and get a 0 to 100 match score for any job, with the skills found, the skills missing and how the score was worked out.
 - **Interview practice.** Log practice sessions. Each topic comes back for review on the SM-2 schedule, with streaks and totals.
 - **Your numbers.** Applications per week, reply rate and how far each application got.
@@ -43,7 +43,12 @@ The app runs on free plans, so the first visit after a quiet spell can take up t
 - **Interview booking.** Working hours for each person, a free-time search across up to five people, and booking by a recruiter or through a signed link the candidate uses to pick a time. The database itself refuses double bookings.
 - **Team and roles.** Admin, recruiter, hiring manager and interviewer. Interviewers only see the candidates assigned to them.
 - **Hiring numbers.** Funnel, days to hire and where applicants came from, for any job and date range.
+- **Past hires.** Every finished hiring round with who applied, who was hired, when and how long it took. Admins only, as it lists people by name.
 - **Activity log.** A read-only record of who changed what. The database blocks edits and deletes.
+
+### Sample data
+
+The live site comes with 18 sample companies that post jobs and hire through HireFlow: 27 open jobs, 22 finished hiring rounds and about 290 applications, from first call to offer. Ten sample job seekers were hired through the full flow, and each has the job on their own board. Every sample address ends in `.example`, a name kept for examples, so no email can reach anyone and nobody can sign in as them. Add the same data locally with `pnpm db:showcase`.
 
 ### How the two boards connect
 
@@ -73,7 +78,6 @@ flowchart LR
   A --> P[(PostgreSQL on Neon)]
   K[Worker on Render] --> P
   K --> M[SMTP mail]
-  K -- every 30 min --> J[Public job boards]
 ```
 
 - **One database does it all.** PostgreSQL holds the data, the job queue (pg-boss) and full-text search. There is no Redis, cache or message broker to run.
@@ -84,15 +88,18 @@ flowchart LR
 
 ### Background jobs
 
-| Job              | Runs             | Does                                                                             |
-| ---------------- | ---------------- | -------------------------------------------------------------------------------- |
-| `mail`           | On demand        | Renders and sends one email, retried 5 times with back-off                       |
-| `reminders-scan` | Every minute     | Turns due reminders into notifications and emails                                |
-| `resume-parse`   | After an upload  | Reads the file on a separate, memory-limited thread                              |
-| `feed-fetch`     | Every 30 minutes | Reads each job board and saves new jobs. A failing board never blocks the others |
-| `alerts-match`   | After each fetch | Matches new jobs to alerts, one delivery per pair                                |
-| `alerts-digest`  | Every 15 minutes | Sends instant alerts, and daily ones at 8 am in each person's zone               |
-| `cleanup`        | Daily at 03:00   | Removes old delivery rows and jobs gone from their boards                        |
+| Job              | Runs                 | Does                                                               |
+| ---------------- | -------------------- | ------------------------------------------------------------------ |
+| `mail`           | On demand            | Renders and sends one email, retried 5 times with back-off         |
+| `reminders-scan` | Every 5 minutes      | Turns due reminders into notifications and emails                  |
+| `resume-parse`   | After an upload      | Reads the file on a separate, memory-limited thread                |
+| `alerts-match`   | When a job goes live | Matches the new job to alerts, one delivery per pair               |
+| `alerts-digest`  | Every 15 minutes     | Sends instant alerts, and daily ones at 8 am in each person's zone |
+| `cleanup`        | Daily at 03:00       | Removes old email delivery rows                                    |
+
+The API tells the worker the moment it adds a job, so emails and resume checks start at once.
+Otherwise the worker looks at the queue only every few minutes, which keeps the free hosts'
+database traffic low while nobody is using the site.
 
 ## Tech stack
 
@@ -101,7 +108,7 @@ flowchart LR
 | Web     | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, dnd-kit, React Hook Form, Luxon |
 | API     | NestJS 12, Kysely, zod, jose, pino                                                    |
 | Auth    | Neon Auth (managed Better Auth) with 6-digit email codes                              |
-| Data    | PostgreSQL 15+, node-pg-migrate (12 reversible SQL migrations), pg-boss               |
+| Data    | PostgreSQL 15+, node-pg-migrate (13 reversible SQL migrations), pg-boss               |
 | Worker  | Node.js, nodemailer, unpdf and fflate for reading resumes                             |
 | Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, Vitest, Supertest, Playwright   |
 | Hosting | Vercel (web), Render (API and worker), Neon (database and auth), GitHub Actions (CI)  |
@@ -122,7 +129,6 @@ pnpm db:start                 # private PostgreSQL in .pgdata/
 pnpm db:create                # development and test databases
 pnpm db:migrate               # apply the schema
 pnpm db:seed                  # optional: a demo company with jobs, people and an interview
-pnpm feed:sources             # optional: the public job boards the worker reads
 pnpm dev                      # web :3000, API :4000, worker, and sign-in :4300
 ```
 
@@ -178,18 +184,18 @@ The API and worker check their settings on start and stop with a clear message i
 | `pnpm coverage`                   | Coverage for the API, worker and shared code                                      |
 | `pnpm db:migrate` / `db:rollback` | Apply or undo migrations                                                          |
 | `pnpm db:seed`                    | Demo data, development only                                                       |
-| `pnpm feed:sources`               | Add the starting list of public job boards                                        |
+| `pnpm db:showcase`                | The sample companies, jobs and hires. Runs once, safe on the live database        |
 
 ## Testing
 
 | Level   | Tool              | Tests | Covers                                                                                 |
 | ------- | ----------------- | ----- | -------------------------------------------------------------------------------------- |
 | Shared  | Vitest            | 38    | Schemas, the resume score, the SM-2 schedule                                           |
-| API     | Vitest, Supertest | 315   | Every route with every role, cross-company access, uploads, booking races, auth tokens |
-| Worker  | Vitest            | 58    | Reminders, email delivery, job board adapters, alerts, resume reading                  |
-| Browser | Playwright        | 30    | Sign-up with email codes, password reset, both user journeys, booking, live boards     |
+| API     | Vitest, Supertest | 318   | Every route with every role, cross-company access, uploads, booking races, auth tokens |
+| Worker  | Vitest            | 43    | Reminders, email delivery, alerts, queue timing, resume reading                        |
+| Browser | Playwright        | 32    | Sign-up with email codes, password reset, both user journeys, booking, live boards     |
 
-Tests run against a real PostgreSQL database and never call the network. Job board tests replay recorded responses. API line coverage is 96.7%.
+Tests run against a real PostgreSQL database and never call the network. API line coverage is 96.7%.
 
 With 50 concurrent users, 95% of requests finished in under 23 ms for reads and 13 ms for mixed reads and writes, with no errors. That was measured on one laptop with everything on it.
 
@@ -216,7 +222,7 @@ CI runs on every push and pull request. It runs a dependency audit, lint, format
 | -------------- | ----------------------------------- | -------------------------------------------------------------------- |
 | Web            | Vercel                              | Root Directory `apps/web`. Commands come from `apps/web/vercel.json` |
 | API and worker | Render, free web service, Singapore | Blueprint from `render.yaml`                                         |
-| Database, auth | Neon, free plan, Singapore          | Run `pnpm db:migrate` and `pnpm feed:sources` against it once        |
+| Database, auth | Neon, free plan, Singapore          | Migrations run on their own during each Render build                 |
 
 ### Environment variables
 
@@ -241,7 +247,7 @@ Render's free plan puts the backend to sleep after 15 minutes with no requests, 
 
 ### Releasing
 
-Run `pnpm db:migrate` against the live database when a release adds a migration. Then push to `main`, and Vercel and Render deploy on their own. Afterwards, check `/api/v1/ready`.
+Push to `main`, and Vercel and Render deploy on their own. At the end of the Render build, `scripts/release.mjs` applies any new migrations to the live database and adds the sample data if it is missing. If either step fails, the build fails and the version already live keeps running. Afterwards, check `/api/v1/ready`.
 
 ## Project structure
 
