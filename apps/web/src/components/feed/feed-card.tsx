@@ -70,7 +70,6 @@ export function FeedCard({ job }: { job: FeedJob }) {
               </span>
             )}
             <span>Posted {timeAgo(job.postedAt ?? job.createdAt)}</span>
-            <span>From {job.sourceName}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +95,7 @@ export function FeedCard({ job }: { job: FeedJob }) {
           >
             Apply
             <ExternalLink aria-hidden className="size-3.5" />
-            <span className="sr-only"> (opens the company site in a new tab)</span>
+            <span className="sr-only"> (opens the job page in a new tab)</span>
           </a>
         </div>
       </div>

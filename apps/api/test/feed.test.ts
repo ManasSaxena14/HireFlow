@@ -1,9 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { MAX_ALERTS_PER_USER } from '@hireflow/shared';
-import { jobHash } from '@hireflow/shared/node';
+import { ALERTS_MATCH_QUEUE, MAX_ALERTS_PER_USER } from '@hireflow/shared';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, signUp, type TestContext, type TestUser } from './helpers/app.js';
+import {
+  createCompany,
+  createTestApp,
+  signUp,
+  type TestContext,
+  type TestUser,
+} from './helpers/app.js';
 
 const FEED = '/api/v1/feed/jobs';
 const ALERTS = '/api/v1/alerts';
@@ -11,8 +16,19 @@ const ALERTS = '/api/v1/alerts';
 describe('job feed and alerts', () => {
   let ctx: TestContext;
   let user: TestUser;
-  let sourceId: string;
+  let poster: TestUser;
   let word: string;
+
+  /** A company of its own for each job, as on HireFlow each company posts its own jobs. */
+  const addCompany = async (careersEnabled = true) => {
+    const suffix = randomUUID().slice(0, 8);
+    const company = await ctx.db
+      .insertInto('companies')
+      .values({ name: `Larkspur ${suffix}`, slug: `larkspur-${suffix}`, careersEnabled })
+      .returning(['id', 'name', 'slug'])
+      .executeTakeFirstOrThrow();
+    return company;
+  };
 
   const addJob = async (fields: {
     title: string;
@@ -20,28 +36,27 @@ describe('job feed and alerts', () => {
     remote?: boolean;
     description?: string;
     postedAt?: Date;
-    lastSeenAt?: Date;
-    source?: string;
+    status?: 'draft' | 'open' | 'closed';
+    careersEnabled?: boolean;
   }) => {
-    const company = `Larkspur ${randomUUID().slice(0, 6)}`;
+    const company = await addCompany(fields.careersEnabled);
+    const status = fields.status ?? 'open';
     const row = await ctx.db
-      .insertInto('feedJobs')
+      .insertInto('jobs')
       .values({
-        sourceId: fields.source ?? sourceId,
-        externalId: randomUUID(),
+        companyId: company.id,
         title: fields.title,
-        companyName: company,
+        slug: `job-${randomUUID().slice(0, 8)}`,
         location: fields.location ?? null,
         remote: fields.remote ?? false,
-        url: 'https://example.com/job',
         description: fields.description ?? `A job about ${word}.`,
         skills: ['Node'],
-        postedAt: fields.postedAt ?? new Date(),
-        jobHash: jobHash(fields.title, company, fields.location),
-        lastSeenAt: fields.lastSeenAt ?? new Date(),
+        status,
+        createdBy: poster.id,
+        publishedAt: status === 'draft' ? null : (fields.postedAt ?? new Date()),
         matchedAt: new Date(),
       })
-      .returning('id')
+      .returning(['id', 'slug'])
       .executeTakeFirstOrThrow();
     return row.id;
   };
@@ -59,17 +74,11 @@ describe('job feed and alerts', () => {
   beforeAll(async () => {
     ctx = await createTestApp();
     user = await signUp(ctx);
+    poster = await signUp(ctx);
     word = `zephyr${randomUUID().replaceAll('-', '').slice(0, 10)}`;
-    const source = await ctx.db
-      .insertInto('feedSources')
-      .values({ name: `Test board ${randomUUID()}`, kind: 'greenhouse' })
-      .returning('id')
-      .executeTakeFirstOrThrow();
-    sourceId = source.id;
   });
 
   afterAll(async () => {
-    await ctx.db.deleteFrom('feedSources').where('id', '=', sourceId).execute();
     await ctx.app.close();
   });
 
@@ -83,11 +92,11 @@ describe('job feed and alerts', () => {
       const id = await addJob({ title: 'Engineer', description: `We are building ${word} tools` });
       const { items } = await search({});
       expect(items.map((job) => job.id)).toContain(id);
-      expect(items.find((job) => job.id === id)).toMatchObject({
-        title: 'Engineer',
-        remote: false,
-        savedApplicationId: null,
-      });
+      const job = items.find((item) => item.id === id);
+      expect(job).toMatchObject({ title: 'Engineer', remote: false, savedApplicationId: null });
+      expect(job?.url).toMatch(/^http:\/\/localhost:3000\/c\/larkspur-[0-9a-f]+\/jobs\/job-/);
+      const byCompany = await search({ q: String(job?.companyName) });
+      expect(byCompany.items.map((item) => item.id)).toEqual([id]);
       const none = await ctx
         .http()
         .get(FEED)
@@ -116,21 +125,37 @@ describe('job feed and alerts', () => {
       expect(items.map((job) => job.id)).toEqual([id]);
     });
 
-    it('hides jobs not seen lately and jobs from a turned-off source', async () => {
-      const old = await addJob({
-        title: 'Closed job',
-        lastSeenAt: new Date(Date.now() - 8 * 24 * 3_600_000),
-      });
-      const off = await ctx.db
-        .insertInto('feedSources')
-        .values({ name: `Off ${randomUUID()}`, kind: 'lever', enabled: false })
-        .returning('id')
-        .executeTakeFirstOrThrow();
-      const hidden = await addJob({ title: 'Hidden job', source: off.id });
+    it('shows only live jobs on a public careers page', async () => {
+      const draft = await addJob({ title: 'Draft job', status: 'draft' });
+      const closed = await addJob({ title: 'Closed job', status: 'closed' });
+      const hidden = await addJob({ title: 'Hidden job', careersEnabled: false });
       const ids = (await search({ limit: '100' })).items.map((job) => job.id);
-      expect(ids).not.toContain(old);
-      expect(ids).not.toContain(hidden);
-      await ctx.http().get(`${FEED}/${old}`).set(user.auth).expect(404);
+      for (const id of [draft, closed, hidden]) {
+        expect(ids).not.toContain(id);
+        await ctx.http().get(`${FEED}/${id}`).set(user.auth).expect(404);
+      }
+    });
+
+    it('shows a job once its company publishes it, and hides it once closed', async () => {
+      const owner = await signUp(ctx);
+      const cid = await createCompany(ctx, owner);
+      const jobs = `/api/v1/companies/${cid}/jobs`;
+      const title = `Published ${word}`;
+      const { body: job } = await ctx
+        .http()
+        .post(jobs)
+        .set(owner.auth)
+        .send({ title, description: `Posted by hand ${word}`, skills: ['Node'] })
+        .expect(201);
+      expect((await search({ q: title })).items).toEqual([]);
+
+      const queued = ctx.mail.jobs.length;
+      await ctx.http().post(`${jobs}/${job.id}/publish`).set(owner.auth).expect(200);
+      expect(ctx.mail.jobs.slice(queued)).toEqual([{ queue: ALERTS_MATCH_QUEUE, data: {} }]);
+      expect((await search({ q: title })).items.map((item) => item.id)).toEqual([job.id]);
+
+      await ctx.http().post(`${jobs}/${job.id}/close`).set(owner.auth).expect(200);
+      expect((await search({ q: title })).items).toEqual([]);
     });
 
     it('goes through pages with no job shown twice, even with the same time', async () => {
@@ -198,9 +223,9 @@ describe('job feed and alerts', () => {
         title: 'Save me',
         status: 'saved',
         location: 'Pune',
-        jobUrl: 'https://example.com/job',
+        source: 'HireFlow',
       });
-      expect(saved.body.source).toMatch(/^Test board/);
+      expect(saved.body.jobUrl).toMatch(/^http:\/\/localhost:3000\/c\/larkspur-/);
 
       const again = await ctx.http().post(`${FEED}/${id}/save`).set(saver.auth).expect(409);
       expect(again.body.error.code).toBe('DUPLICATE_JOB');
@@ -284,7 +309,7 @@ describe('job feed and alerts', () => {
         const job = await addJob({ title: `Waiting ${randomUUID()}` });
         await ctx.db
           .insertInto('alertDeliveries')
-          .values({ alertId: alert.id, feedJobId: job, deliveredAt: null })
+          .values({ alertId: alert.id, jobId: job, deliveredAt: null })
           .execute();
       };
       const waiting = async () => {
@@ -329,7 +354,7 @@ describe('job feed and alerts', () => {
       const job = await addJob({ title: `Sent ${randomUUID()}` });
       await ctx.db
         .insertInto('alertDeliveries')
-        .values({ alertId: alert.id, feedJobId: job, deliveredAt: new Date() })
+        .values({ alertId: alert.id, jobId: job, deliveredAt: new Date() })
         .execute();
       const list = await ctx.http().get(ALERTS).set(owner.auth).expect(200);
       expect(list.body[0].sentCount).toBe(1);

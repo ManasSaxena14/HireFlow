@@ -7,14 +7,15 @@ const MAX_JOBS_IN_EMAIL = 20;
 
 interface WaitingRow {
   alert_id: string;
-  feed_job_id: string;
+  job_id: string;
   alert_name: string;
   email: string;
   full_name: string;
   title: string;
   company_name: string;
   location: string | null;
-  url: string;
+  company_slug: string;
+  job_slug: string;
 }
 
 /**
@@ -38,13 +39,13 @@ const READY_TO_SEND = `
   )`;
 
 /** Puts jobs under their alert. A job that fits two alerts is listed only once in the email. */
-function groupForEmail(rows: WaitingRow[]) {
+function groupForEmail(rows: WaitingRow[], appUrl: string) {
   const groups = new Map<string, JobAlertGroup>();
   const seen = new Set<string>();
   let shown = 0;
   for (const row of rows) {
-    if (seen.has(row.feed_job_id)) continue;
-    seen.add(row.feed_job_id);
+    if (seen.has(row.job_id)) continue;
+    seen.add(row.job_id);
     if (shown === MAX_JOBS_IN_EMAIL) continue;
     shown += 1;
     const group = groups.get(row.alert_id) ?? { alertName: row.alert_name, jobs: [] };
@@ -52,7 +53,7 @@ function groupForEmail(rows: WaitingRow[]) {
       title: row.title,
       companyName: row.company_name,
       location: row.location,
-      url: row.url,
+      url: `${appUrl}/c/${row.company_slug}/jobs/${row.job_slug}`,
     });
     groups.set(row.alert_id, group);
   }
@@ -69,14 +70,15 @@ async function sendForUser(
 ): Promise<boolean> {
   await client.query('BEGIN');
   const { rows } = await client.query<WaitingRow>(
-    `SELECT d.alert_id, d.feed_job_id, a.name AS alert_name, u.email, u.full_name,
-            j.title, j.company_name, j.location, j.url
+    `SELECT d.alert_id, d.job_id, a.name AS alert_name, u.email, u.full_name,
+            j.title, c.name AS company_name, j.location, c.slug AS company_slug, j.slug AS job_slug
        FROM alert_deliveries d
        JOIN job_alerts a ON a.id = d.alert_id
        JOIN users u ON u.id = a.user_id
-       JOIN feed_jobs j ON j.id = d.feed_job_id
+       JOIN jobs j ON j.id = d.job_id
+       JOIN companies c ON c.id = j.company_id
       WHERE ${READY_TO_SEND} AND a.user_id = $3
-      ORDER BY a.created_at, coalesce(j.posted_at, j.created_at) DESC, j.id
+      ORDER BY a.created_at, coalesce(j.published_at, j.created_at) DESC, j.id
         FOR UPDATE OF d SKIP LOCKED`,
     [frequency, at, userId],
   );
@@ -87,9 +89,9 @@ async function sendForUser(
   }
 
   const alertIds = rows.map((row) => row.alert_id);
-  const jobIds = rows.map((row) => row.feed_job_id);
-  const { groups, total, moreCount } = groupForEmail(rows);
-  const pairs = rows.map((row) => `${row.alert_id}:${row.feed_job_id}`).sort();
+  const jobIds = rows.map((row) => row.job_id);
+  const { groups, total, moreCount } = groupForEmail(rows, appUrl);
+  const pairs = rows.map((row) => `${row.alert_id}:${row.job_id}`).sort();
 
   await enqueue(
     {
@@ -119,8 +121,8 @@ async function sendForUser(
   );
   await client.query(
     `UPDATE alert_deliveries d SET delivered_at = $3
-       FROM unnest($1::uuid[], $2::uuid[]) AS sent (alert_id, feed_job_id)
-      WHERE d.alert_id = sent.alert_id AND d.feed_job_id = sent.feed_job_id`,
+       FROM unnest($1::uuid[], $2::uuid[]) AS sent (alert_id, job_id)
+      WHERE d.alert_id = sent.alert_id AND d.job_id = sent.job_id`,
     [alertIds, jobIds, at],
   );
   await client.query(`UPDATE job_alerts SET last_sent_at = $2 WHERE id = ANY($1::uuid[])`, [

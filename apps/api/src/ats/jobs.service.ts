@@ -1,15 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import type {
-  CreateJob,
-  Job,
-  JobDetail,
-  ListJobs,
-  Page,
-  PipelineStage,
-  ReplaceStages,
-  StageKind,
-  UpdateJob,
+import {
+  ALERTS_MATCH_QUEUE,
+  type CreateJob,
+  type Job,
+  type JobDetail,
+  type ListJobs,
+  type Page,
+  type PipelineStage,
+  type ReplaceStages,
+  type StageKind,
+  type UpdateJob,
 } from '@hireflow/shared';
 import { type Selectable, sql } from 'kysely';
 import type { Viewer } from '../common/access.js';
@@ -19,6 +20,7 @@ import { DomainError, notFound } from '../common/domain-error.js';
 import { slugify } from '../common/slug.js';
 import { Database, type Executor, isUniqueViolation } from '../database/database.js';
 import type { JobsTable } from '../database/schema.js';
+import { MailQueue } from '../queue/mail-queue.js';
 
 const SLUG_CONSTRAINT = 'jobs_company_id_slug_key';
 
@@ -44,6 +46,7 @@ export class JobsService {
   constructor(
     private readonly db: Database,
     private readonly audit: AuditService,
+    private readonly queue: MailQueue,
   ) {}
 
   /** The count of candidates this person can see. An interviewer counts only their own. */
@@ -71,7 +74,13 @@ export class JobsService {
   }
 
   private present(viewer: Viewer, row: Selectable<JobsTable>, applicationCount: number): Job {
-    const { companyId: _company, ...job } = row;
+    // The search column and the alert mark are for the database, not for people.
+    const {
+      companyId: _company,
+      matchedAt: _matched,
+      search: _search,
+      ...job
+    } = row as Selectable<JobsTable> & { search?: unknown };
     return {
       ...job,
       publishedAt: job.publishedAt?.toISOString() ?? null,
@@ -227,6 +236,9 @@ export class JobsService {
         .where('id', '=', id)
         .execute();
       await this.recordChange(tx, viewer, 'job.published', id, ip);
+      // Checks the job against everyone's job alerts. A job reopened after closing was checked
+      // already, and is not sent again.
+      if (!job.matchedAt) await this.queue.enqueueJob(ALERTS_MATCH_QUEUE, {}, tx);
     });
     return this.get(viewer, id);
   }

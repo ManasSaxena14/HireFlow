@@ -1,14 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import type { MailMessage } from '@hireflow/shared';
 import pg from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { matchNewJobs } from '../src/alerts/match.js';
 import { sendAlerts } from '../src/alerts/send.js';
-import { cleanUp } from '../src/cleanup.js';
-import { ADAPTERS } from '../src/feed/adapters.js';
-import { fetchSources } from '../src/feed/fetch.js';
-import { FeedFetchError, type FeedHttp } from '../src/feed/http.js';
 import { renderMail } from '../src/mail/templates.js';
 import type { EnqueueMail } from '../src/reminders/scan.js';
 
@@ -17,34 +12,7 @@ const pool = new pg.Pool({
     process.env.TEST_DATABASE_URL ?? 'postgresql://hireflow@localhost:5433/hireflow_test',
 });
 const APP_URL = 'http://localhost:3000';
-
-const fixture = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-
-/** Answers from recorded files, so these tests never use the network. */
-const recordedHttp: FeedHttp = {
-  async getJson(url) {
-    if (url.includes('greenhouse')) return fixture('greenhouse');
-    if (url.includes('/broken'))
-      throw new FeedFetchError('The source answered with status 500.', true);
-    return fixture('lever');
-  },
-};
-
-async function addSource(name: string, kind: string, config: object) {
-  const { rows } = await pool.query<{ id: string }>(
-    `INSERT INTO feed_sources (name, kind, config) VALUES ($1, $2, $3) RETURNING id`,
-    [name, kind, JSON.stringify(config)],
-  );
-  return (rows[0] as { id: string }).id;
-}
-
-const addGreenhouse = () => addSource('Larkspur board', 'greenhouse', { board: 'larkspur' });
-const addLever = () =>
-  addSource('Larkspur Lever', 'lever', { site: 'larkspur', companyName: 'Larkspur' });
-
-const fetchNow = (http = recordedHttp) =>
-  fetchSources(pool, ADAPTERS, http, () => undefined, { minGapMinutes: 0, pauseMs: 0 });
+const COMPANY_PREFIX = 'alerts-test-';
 
 const count = async (table: string, where = 'true') => {
   const { rows } = await pool.query<{ count: string }>(
@@ -52,6 +20,37 @@ const count = async (table: string, where = 'true') => {
   );
   return Number(rows[0]?.count);
 };
+
+async function addCompany(careersEnabled = true) {
+  const slug = `${COMPANY_PREFIX}${randomUUID().slice(0, 8)}`;
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO companies (name, slug, careers_enabled) VALUES ('Larkspur', $1, $2) RETURNING id`,
+    [slug, careersEnabled],
+  );
+  return { id: (rows[0] as { id: string }).id, slug };
+}
+
+/**
+ * Two jobs a company has just made live: one for backend alerts and one for design alerts.
+ * They are not matched yet, as after the API publishes them.
+ */
+async function postJobs(options: { status?: string; careersEnabled?: boolean } = {}) {
+  const company = await addCompany(options.careersEnabled);
+  const poster = await addUser();
+  const jobs = [
+    ['Senior Backend Engineer', 'senior-backend', 'Build Node services.', 'Remote, India'],
+    ['Product Designer', 'product-designer', 'Design the product.', 'London'],
+  ];
+  for (const [title, slug, description, location] of jobs) {
+    await pool.query(
+      `INSERT INTO jobs (company_id, title, slug, description, location, status, created_by,
+                         published_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
+      [company.id, title, slug, description, location, options.status ?? 'open', poster],
+    );
+  }
+  return company;
+}
 
 async function addUser(timezone = 'UTC', verified = true) {
   const { rows } = await pool.query<{ id: string }>(
@@ -85,7 +84,7 @@ async function addAlert(
   return (rows[0] as { id: string }).id;
 }
 
-describe('job feed', () => {
+describe('job alerts for posted jobs', () => {
   let queued: MailMessage[];
   const collect: EnqueueMail = async (message) => {
     queued.push(message);
@@ -93,7 +92,7 @@ describe('job feed', () => {
 
   beforeEach(async () => {
     queued = [];
-    await pool.query('DELETE FROM feed_sources');
+    await pool.query(`DELETE FROM companies WHERE slug LIKE '${COMPANY_PREFIX}%'`);
     await pool.query('DELETE FROM job_alerts');
     await pool.query(`DELETE FROM notifications WHERE type = 'job-alert'`);
   });
@@ -101,110 +100,23 @@ describe('job feed', () => {
     await pool.end();
   });
 
-  describe('fetching', () => {
-    it('stores no duplicates when the fetch runs twice', async () => {
-      await addGreenhouse();
-      expect((await fetchNow()).added).toBe(2);
-      expect((await fetchNow()).added).toBe(0);
-      expect(await count('feed_jobs')).toBe(2);
-    });
-
-    it('keeps one copy of a job that is on two sources', async () => {
-      await addGreenhouse();
-      await addLever();
-      const result = await fetchNow();
-      // Two from the first board, and only the new one from the second.
-      expect(result).toEqual({ ok: 2, failed: 0, added: 3 });
-      expect(await count('feed_jobs', `title = 'Senior Backend Engineer'`)).toBe(1);
-    });
-
-    it('updates a job when the source changes it', async () => {
-      await addGreenhouse();
-      await fetchNow();
-      const changed: FeedHttp = {
-        getJson: async () => ({
-          jobs: [
-            {
-              id: 1002,
-              title: 'Lead Product Designer',
-              company_name: 'Larkspur',
-              absolute_url: 'https://job-boards.greenhouse.io/larkspur/jobs/1002',
-              location: { name: 'London' },
-              content: '',
-            },
-          ],
-        }),
-      };
-      await fetchNow(changed);
-      expect(await count('feed_jobs')).toBe(2);
-      expect(await count('feed_jobs', `title = 'Lead Product Designer'`)).toBe(1);
-    });
-
-    it('marks a failing source as failed and still runs the others', async () => {
-      const broken = await addSource('A broken board', 'lever', {
-        site: 'broken',
-        companyName: 'Broken',
-      });
-      const unknown = await addSource('A later kind', 'rss', {});
-      const working = await addGreenhouse();
-
-      const result = await fetchNow();
-      expect(result).toEqual({ ok: 1, failed: 2, added: 2 });
-
-      const { rows } = await pool.query<{ id: string; last_status: string; last_error: string }>(
-        `SELECT id, last_status, last_error FROM feed_sources WHERE last_run_at IS NOT NULL`,
-      );
-      const byId = new Map(rows.map((row) => [row.id, row]));
-      expect(byId.get(broken)).toMatchObject({
-        last_status: 'failed',
-        last_error: 'The source answered with status 500.',
-      });
-      expect(byId.get(unknown)?.last_status).toBe('failed');
-      expect(byId.get(working)).toMatchObject({ last_status: 'ok', last_error: null });
-    });
-
-    it('skips sources fetched a short time ago and turned-off sources', async () => {
-      const id = await addGreenhouse();
-      await fetchSources(pool, ADAPTERS, recordedHttp);
-      const calls: string[] = [];
-      const spy: FeedHttp = {
-        getJson: async (url) => {
-          calls.push(url);
-          return { jobs: [] };
-        },
-      };
-      await fetchSources(pool, ADAPTERS, spy);
-      await pool.query(
-        'UPDATE feed_sources SET enabled = false, last_run_at = NULL WHERE id = $1',
-        [id],
-      );
-      await fetchSources(pool, ADAPTERS, spy);
-      expect(calls).toEqual([]);
-    });
-
-    it('removes jobs gone from their source for a long time', async () => {
-      await addGreenhouse();
-      await fetchNow();
-      await pool.query(
-        `UPDATE feed_jobs SET last_seen_at = now() - interval '31 days'
-          WHERE title = 'Product Designer'`,
-      );
-      await cleanUp(pool);
-      expect(await count('feed_jobs')).toBe(1);
-    });
-  });
-
   describe('alerts', () => {
     it('delivers a job at most once, however often the jobs run', async () => {
       const user = await addUser();
       const alert = await addAlert(user);
-      await addGreenhouse();
+      const company = await postJobs();
 
-      await fetchNow();
       expect(await matchNewJobs(pool)).toEqual({ jobs: 2, matches: 1 });
       expect(await sendAlerts(pool, collect, APP_URL, 'instant')).toBe(1);
+      const mail = queued[0] as Extract<MailMessage, { template: 'job-alert' }>;
+      // The email links to the job on the company's careers page.
+      expect(mail.groups[0]?.jobs[0]).toEqual({
+        title: 'Senior Backend Engineer',
+        companyName: 'Larkspur',
+        location: 'Remote, India',
+        url: `${APP_URL}/c/${company.slug}/jobs/senior-backend`,
+      });
 
-      await fetchNow();
       expect(await matchNewJobs(pool)).toEqual({ jobs: 0, matches: 0 });
       expect(await sendAlerts(pool, collect, APP_URL, 'instant')).toBe(0);
 
@@ -216,18 +128,26 @@ describe('job feed', () => {
 
     it('does not match a job again if it comes back to be matched', async () => {
       await addAlert(await addUser());
-      await addGreenhouse();
-      await fetchNow();
+      const company = await postJobs();
       await matchNewJobs(pool);
-      await pool.query('UPDATE feed_jobs SET matched_at = NULL');
+      await pool.query('UPDATE jobs SET matched_at = NULL WHERE company_id = $1', [company.id]);
       await matchNewJobs(pool);
       expect(await count('alert_deliveries')).toBe(1);
     });
 
+    it('skips drafts and closed jobs, and marks jobs on a hidden careers page unsent', async () => {
+      const alert = await addAlert(await addUser());
+      await postJobs({ status: 'draft' });
+      await postJobs({ status: 'closed' });
+      const hidden = await postJobs({ careersEnabled: false });
+      expect(await matchNewJobs(pool)).toEqual({ jobs: 2, matches: 0 });
+      expect(await count('alert_deliveries', `alert_id = '${alert}'`)).toBe(0);
+      expect(await count('jobs', `company_id = '${hidden.id}' AND matched_at IS NULL`)).toBe(0);
+    });
+
     it('undoes the delivered marks if the email cannot be added', async () => {
       await addAlert(await addUser());
-      await addGreenhouse();
-      await fetchNow();
+      await postJobs();
       await matchNewJobs(pool);
       const failing: EnqueueMail = async () => {
         throw new Error('queue is down');
@@ -240,8 +160,7 @@ describe('job feed', () => {
     it('ignores paused alerts and emails nobody without a confirmed address', async () => {
       await addAlert(await addUser(), { active: false });
       const unconfirmed = await addAlert(await addUser('UTC', false));
-      await addGreenhouse();
-      await fetchNow();
+      await postJobs();
       await matchNewJobs(pool);
       expect(await sendAlerts(pool, collect, APP_URL, 'instant')).toBe(0);
       expect(queued).toEqual([]);
@@ -254,8 +173,7 @@ describe('job feed', () => {
       await addAlert(user, { name: 'Backend', keywords: ['backend'] });
       await addAlert(user, { name: 'Node', keywords: ['node'] });
       await addAlert(user, { name: 'Design', keywords: ['designer'] });
-      await addGreenhouse();
-      await fetchNow();
+      await postJobs();
       await matchNewJobs(pool);
       await sendAlerts(pool, collect, APP_URL, 'instant');
 
@@ -269,14 +187,14 @@ describe('job feed', () => {
     it('keeps the email short when many jobs wait', async () => {
       const user = await addUser();
       const alert = await addAlert(user);
-      const source = await addGreenhouse();
+      const company = await addCompany();
       for (let index = 0; index < 25; index++) {
         const { rows } = await pool.query<{ id: string }>(
-          `INSERT INTO feed_jobs (source_id, external_id, title, company_name, url, job_hash)
-           VALUES ($1, $2, $3, 'Larkspur', 'https://example.com/job', $2) RETURNING id`,
-          [source, String(index), `Backend ${index}`],
+          `INSERT INTO jobs (company_id, title, slug, description, status, created_by, matched_at)
+           VALUES ($1, $2, $3, 'About the job', 'open', $4, now()) RETURNING id`,
+          [company.id, `Backend ${index}`, `backend-${index}`, user],
         );
-        await pool.query(`INSERT INTO alert_deliveries (alert_id, feed_job_id) VALUES ($1, $2)`, [
+        await pool.query(`INSERT INTO alert_deliveries (alert_id, job_id) VALUES ($1, $2)`, [
           alert,
           rows[0]?.id,
         ]);
@@ -296,8 +214,7 @@ describe('job feed', () => {
 
       const prepare = async (timezone: string) => {
         await addAlert(await addUser(timezone), { frequency: 'daily' });
-        await addGreenhouse();
-        await fetchNow();
+        await postJobs();
         await matchNewJobs(pool);
       };
 
@@ -313,8 +230,12 @@ describe('job feed', () => {
         await prepare('Asia/Kolkata');
         await sendAlerts(pool, collect, APP_URL, 'daily', morning);
 
-        await pool.query(`UPDATE feed_jobs SET title = 'Backend Lead', matched_at = NULL
-                           WHERE title = 'Product Designer'`);
+        await pool.query(
+          `UPDATE jobs SET title = 'Backend Lead', matched_at = NULL
+                           WHERE title = 'Product Designer'
+                             AND company_id IN (SELECT id FROM companies WHERE slug LIKE $1)`,
+          [`${COMPANY_PREFIX}%`],
+        );
         await matchNewJobs(pool);
         const laterToday = new Date(morning.getTime() + 15 * 60_000);
         expect(await sendAlerts(pool, collect, APP_URL, 'daily', laterToday)).toBe(0);

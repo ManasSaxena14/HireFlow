@@ -66,7 +66,6 @@ export interface FeedJob {
   skills: string[];
   postedAt: string | null;
   createdAt: string;
-  sourceName: string;
   /** The first part of the description. */
   summary: string | null;
   /** Set when this job is already on the person's board. */

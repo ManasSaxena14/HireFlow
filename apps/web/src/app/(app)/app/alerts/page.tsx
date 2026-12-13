@@ -164,7 +164,7 @@ export default function AlertsPage() {
             </Button>
           }
         >
-          Pick a few keywords and stop checking job boards yourself.
+          Pick a few keywords and hear about new jobs the moment a company posts them.
         </EmptyState>
       ) : (
         <ul className="grid gap-2.5 2xl:grid-cols-2">

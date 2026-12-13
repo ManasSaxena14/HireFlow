@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { jobHash } from '@hireflow/shared/node';
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
 import { registerNewUser } from './helpers';
@@ -7,38 +6,42 @@ import { registerNewUser } from './helpers';
 const connectionString =
   process.env.E2E_DATABASE_URL ?? 'postgresql://hireflow@localhost:5433/hireflow_e2e';
 
-/** The worker reads real job boards, so these tests add their jobs directly and stay offline. */
-async function addFeedJob() {
+/** A company that has posted one live job, added straight to the database to keep the test short. */
+async function addPostedJob() {
   const suffix = randomUUID().slice(0, 8);
   const word = `zephyr${suffix}`;
+  const title = `Backend Engineer ${word}`;
+  const slug = `larkspur-${suffix}`;
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {
-    const { rows } = await client.query<{ id: string }>(
-      `INSERT INTO feed_sources (name, kind) VALUES ($1, 'greenhouse') RETURNING id`,
-      [`Larkspur board ${suffix}`],
+    const { rows: users } = await client.query<{ id: string }>(
+      `INSERT INTO users (email, full_name) VALUES ($1, 'Asha Rao') RETURNING id`,
+      [`poster-${suffix}@example.com`],
+    );
+    const { rows: companies } = await client.query<{ id: string }>(
+      `INSERT INTO companies (name, slug) VALUES ('Larkspur', $1) RETURNING id`,
+      [slug],
     );
     await client.query(
-      `INSERT INTO feed_jobs (source_id, external_id, title, company_name, location, remote, url,
-                              description, posted_at, job_hash, matched_at)
-       VALUES ($1, $2, $3, 'Larkspur', 'Remote, India', true, 'https://example.com/job',
-               $4, now(), $5, now())`,
+      `INSERT INTO jobs (company_id, title, slug, description, location, remote, status,
+                         created_by, published_at, matched_at)
+       VALUES ($1, $2, 'backend-engineer', $3, 'Remote, India', true, 'open', $4, now(), now())`,
       [
-        rows[0]?.id,
-        suffix,
-        `Backend Engineer ${word}`,
+        companies[0]?.id,
+        title,
         `You will build ${word} services.\n\nThe last line of the description.${' More text.'.repeat(40)}`,
-        jobHash(`Backend Engineer ${word}`, 'Larkspur', 'Remote, India'),
+        users[0]?.id,
       ],
     );
   } finally {
     await client.end();
   }
-  return { word, title: `Backend Engineer ${word}` };
+  return { word, title, url: `http://localhost:3000/c/${slug}/jobs/backend-engineer` };
 }
 
 test('finds a job in the feed and saves it to the board', async ({ page }) => {
-  const { word, title } = await addFeedJob();
+  const { word, title, url } = await addPostedJob();
   await registerNewUser(page);
   await page.getByRole('link', { name: 'Find jobs' }).first().click();
   await expect(page.getByRole('heading', { name: 'Find jobs' })).toBeVisible();
@@ -52,10 +55,7 @@ test('finds a job in the feed and saves it to the board', async ({ page }) => {
   const job = page.getByTestId('feed-job').filter({ hasText: title });
   await expect(job).toBeVisible();
   await expect(job).toHaveCount(1);
-  await expect(job.getByRole('link', { name: /Apply/ })).toHaveAttribute(
-    'href',
-    'https://example.com/job',
-  );
+  await expect(job.getByRole('link', { name: /Apply/ })).toHaveAttribute('href', url);
 
   await job.getByRole('button', { name: /Read more/ }).click();
   await expect(job.getByText('The last line of the description.')).toBeVisible();

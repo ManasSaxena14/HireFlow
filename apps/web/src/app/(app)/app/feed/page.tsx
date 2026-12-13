@@ -31,7 +31,7 @@ export default function FeedPage() {
         <div>
           <h1 className="page-title">Find jobs</h1>
           <p className="mt-2 text-[15px] text-muted">
-            New jobs from public company job boards, checked every 30 minutes.
+            Every open job posted by companies hiring on HireFlow.
           </p>
         </div>
         <Link href="/app/alerts" className={buttonClass('secondary')}>
@@ -98,7 +98,7 @@ export default function FeedPage() {
         >
           {filtered
             ? 'Try fewer words, or set up an alert and we will tell you when one comes in.'
-            : 'We check job boards every 30 minutes. New jobs will show here.'}
+            : 'No company has a job open right now. New jobs show here the moment they go live.'}
         </EmptyState>
       ) : (
         <>

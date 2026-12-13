@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
 import { getDocumentProxy } from 'unpdf';
-import { decodeEntities } from '../feed/text.js';
+import { decodeEntities } from './entities.js';
 
 const MAX_PDF_PAGES = 30;
 // A small zip can open up to a huge file, so we check the size before opening it.

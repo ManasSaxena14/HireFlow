@@ -1,5 +1,11 @@
 import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-import { MAIL_QUEUE, type MailMessage, RESUME_PARSE_QUEUE } from '@hireflow/shared';
+import {
+  ALERTS_MATCH_QUEUE,
+  type JobAddedMessage,
+  MAIL_QUEUE,
+  type MailMessage,
+  RESUME_PARSE_QUEUE,
+} from '@hireflow/shared';
 import { CompiledQuery } from 'kysely';
 import { PgBoss } from 'pg-boss';
 import { PinoLogger } from 'nestjs-pino';
@@ -29,6 +35,11 @@ export class PgBossMailQueue extends MailQueue implements OnModuleInit, OnModule
       supervise: false,
       // The API only adds jobs, so two links are plenty. Free databases allow few links.
       max: 2,
+      // The database is hosted apart from the server, and every query counts against the host's
+      // monthly outgoing data. These background checks do nothing the API needs.
+      registerInstance: false,
+      queueCacheIntervalSeconds: 3600,
+      bamIntervalSeconds: 3600,
     });
     this.boss.on('error', (err) => this.logger.error({ err }, 'job queue error'));
   }
@@ -50,6 +61,13 @@ export class PgBossMailQueue extends MailQueue implements OnModuleInit, OnModule
     await this.boss.start();
     await this.boss.createQueue(MAIL_QUEUE, { retryLimit: 5, retryBackoff: true, retryDelay: 30 });
     await this.boss.createQueue(RESUME_PARSE_QUEUE, { retryLimit: 2, retryDelay: 15 });
+    // The same settings as the worker's. At most one waits at a time, so a burst of new jobs
+    // is checked in one run.
+    await this.boss.createQueue(ALERTS_MATCH_QUEUE, {
+      policy: 'stately',
+      retryLimit: 2,
+      retryDelay: 60,
+    });
   }
 
   private async whenReady(): Promise<void> {
@@ -82,5 +100,8 @@ export class PgBossMailQueue extends MailQueue implements OnModuleInit, OnModule
         },
       },
     });
+    // Tells the worker, through the start script, to take the job now. Absent outside it.
+    const message: JobAddedMessage = { type: 'job-added', queue };
+    process.send?.(message);
   }
 }

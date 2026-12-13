@@ -32,7 +32,9 @@ export function matchesAlert(job: MatchableJob, alert: MatchableAlert): boolean 
 }
 
 /**
- * Compares jobs not looked at yet with every active alert. The job is marked in the same
+ * Compares live jobs not looked at yet with every active alert. A job on a careers page that is
+ * turned off is marked without matching, since the email would link to a page nobody can open.
+ * The job is marked in the same
  * transaction as its delivery rows, so a crash only means the next run does the job again.
  * The primary key on delivery rows means a job can never be queued twice for one alert.
  */
@@ -42,12 +44,15 @@ export async function matchNewJobs(pool: pg.Pool): Promise<{ jobs: number; match
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const { rows: jobs } = await client.query<MatchableJob & { id: string }>(
-        `SELECT id, title, description, location, remote FROM feed_jobs
-          WHERE matched_at IS NULL
-          ORDER BY created_at
+      const { rows: jobs } = await client.query<
+        MatchableJob & { id: string; careers_enabled: boolean }
+      >(
+        `SELECT j.id, j.title, j.description, j.location, j.remote, c.careers_enabled
+           FROM jobs j JOIN companies c ON c.id = j.company_id
+          WHERE j.status = 'open' AND j.matched_at IS NULL
+          ORDER BY j.published_at
           LIMIT $1
-            FOR UPDATE SKIP LOCKED`,
+            FOR UPDATE OF j SKIP LOCKED`,
         [BATCH_SIZE],
       );
       if (jobs.length === 0) {
@@ -62,6 +67,7 @@ export async function matchNewJobs(pool: pg.Pool): Promise<{ jobs: number; match
       const alertIds: string[] = [];
       const jobIds: string[] = [];
       for (const job of jobs) {
+        if (!job.careers_enabled) continue;
         for (const alert of alerts) {
           if (matchesAlert(job, alert)) {
             alertIds.push(alert.id);
@@ -71,13 +77,13 @@ export async function matchNewJobs(pool: pg.Pool): Promise<{ jobs: number; match
       }
       if (alertIds.length > 0) {
         await client.query(
-          `INSERT INTO alert_deliveries (alert_id, feed_job_id)
+          `INSERT INTO alert_deliveries (alert_id, job_id)
            SELECT * FROM unnest($1::uuid[], $2::uuid[])
            ON CONFLICT DO NOTHING`,
           [alertIds, jobIds],
         );
       }
-      await client.query(`UPDATE feed_jobs SET matched_at = now() WHERE id = ANY($1::uuid[])`, [
+      await client.query(`UPDATE jobs SET matched_at = now() WHERE id = ANY($1::uuid[])`, [
         jobs.map((job) => job.id),
       ]);
       await client.query('COMMIT');

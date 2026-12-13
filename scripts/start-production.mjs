@@ -43,13 +43,18 @@ const stopAll = (code) => {
 
 // A free server has a small slice of one CPU. The API starts alone so the first visitor after
 // a wake is served sooner. The worker only runs background jobs, so it can wait a few seconds.
+let worker;
 const startWorker = () => {
   clearTimeout(fallback);
-  if (!stopping && children.length === 1) run(WORKER);
+  if (!stopping && !worker) worker = run(WORKER);
 };
 const api = run(API);
-api.once('message', (message) => {
+api.on('message', (message) => {
   if (message === 'ready') startWorker();
+  // The API added a job. The worker looks at its queues only every few minutes on its own, to
+  // keep database traffic low, so it is told to look now. Before the worker starts, its first
+  // look finds the job anyway.
+  else if (message?.type === 'job-added' && worker?.connected) worker.send(message);
 });
 const fallback = setTimeout(startWorker, WORKER_DELAY_MS);
 

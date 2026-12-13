@@ -142,6 +142,8 @@ export interface JobsTable {
   createdBy: string;
   publishedAt: Date | null;
   closedAt: Date | null;
+  /** Set once the job has been checked against everyone's job alerts. */
+  matchedAt: Date | null;
   createdAt: Generated<Date>;
 }
 
@@ -271,35 +273,6 @@ export interface InterviewOffersTable {
   createdAt: Generated<Date>;
 }
 
-export interface FeedSourcesTable {
-  id: Generated<string>;
-  name: string;
-  kind: string;
-  config: ColumnType<unknown, string | undefined, string>;
-  enabled: Generated<boolean>;
-  lastRunAt: Date | null;
-  lastStatus: string | null;
-  lastError: string | null;
-}
-
-export interface FeedJobsTable {
-  id: Generated<string>;
-  sourceId: string;
-  externalId: string;
-  title: string;
-  companyName: string;
-  location: string | null;
-  remote: Generated<boolean>;
-  url: string;
-  description: string | null;
-  skills: Generated<string[]>;
-  postedAt: Date | null;
-  jobHash: string;
-  lastSeenAt: Generated<Date>;
-  matchedAt: Date | null;
-  createdAt: Generated<Date>;
-}
-
 export interface JobAlertsTable {
   id: Generated<string>;
   userId: string;
@@ -316,7 +289,7 @@ export interface JobAlertsTable {
 
 export interface AlertDeliveriesTable {
   alertId: string;
-  feedJobId: string;
+  jobId: string;
   deliveredAt: Date | null;
 }
 
@@ -393,8 +366,6 @@ export interface DB {
   availabilityBlocks: AvailabilityBlocksTable;
   interviews: InterviewsTable;
   interviewOffers: InterviewOffersTable;
-  feedSources: FeedSourcesTable;
-  feedJobs: FeedJobsTable;
   jobAlerts: JobAlertsTable;
   alertDeliveries: AlertDeliveriesTable;
   resumes: ResumesTable;
