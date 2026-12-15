@@ -55,7 +55,14 @@ export function FeedCard({ job }: { job: FeedJob }) {
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{job.title}</h2>
-          <p className="mt-1 text-[15px] font-semibold text-fg">{job.companyName}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold text-fg">
+            {job.companyName}
+            {job.sample && (
+              <span className="rounded-full border border-line-strong px-2 py-0.5 text-[12px] font-medium text-muted">
+                Sample job, not real
+              </span>
+            )}
+          </p>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
             {job.location && (
               <span className="inline-flex items-center gap-1.5">

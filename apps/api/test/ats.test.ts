@@ -334,6 +334,7 @@ describe('hiring', () => {
       expect(detail.body.job).not.toHaveProperty('createdBy');
       expect(detail.body.job).not.toHaveProperty('id');
       expect(detail.body.company).not.toHaveProperty('id');
+      expect(detail.body.company.sample).toBe(false);
 
       await ctx
         .http()

@@ -60,6 +60,8 @@ export interface FeedJob {
   id: string;
   title: string;
   companyName: string;
+  /** Posted by a sample company, so the job is not real. */
+  sample: boolean;
   location: string | null;
   remote: boolean;
   url: string;

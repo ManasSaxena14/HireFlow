@@ -37,6 +37,7 @@ export class FeedService {
         'j.title',
         'c.name as companyName',
         'c.slug as companySlug',
+        'c.sample',
         'j.slug as jobSlug',
         'j.location',
         'j.remote',

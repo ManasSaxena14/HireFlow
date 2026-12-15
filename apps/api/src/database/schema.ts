@@ -31,6 +31,8 @@ export interface CompaniesTable {
   name: string;
   slug: string;
   careersEnabled: Generated<boolean>;
+  /** One of the sample companies, whose jobs are not real. */
+  sample: Generated<boolean>;
   createdAt: Generated<Date>;
 }
 

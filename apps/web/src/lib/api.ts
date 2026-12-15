@@ -42,6 +42,17 @@ const isStartingUp = (response: Response) =>
   (response.status === 500 && !response.headers.get('content-type')?.includes('application/json'));
 
 /**
+ * The host paused the server until its free monthly allowance starts again on 1 January. It
+ * says so in a header. From then on this is never true, and only the usual notes are left.
+ */
+const PAUSE_ENDS_AT = Date.UTC(2027, 0, 1);
+const PAUSE_HEADER = 'x-render-routing';
+const isPaused = (response: Response) =>
+  Date.now() < PAUSE_ENDS_AT &&
+  response.status === 503 &&
+  Boolean(response.headers.get(PAUSE_HEADER)?.startsWith('suspend'));
+
+/**
  * While the server may be asleep, a request that takes longer than this shows the note. A
  * sleeping free server often just holds the request open while it wakes, with no error at all.
  */
@@ -55,6 +66,8 @@ declare global {
   interface Window {
     /** Set by the wake-up script in the root layout when the server answers that it is ready. */
     __hireflowAwakeAt?: number;
+    /** The answer to the latest wake-up, kept so this code can see whether the host is paused. */
+    __hireflowWake?: Promise<Response>;
   }
 }
 
@@ -62,17 +75,33 @@ const seemsAwake = () =>
   Date.now() - Math.max(lastAnswerAt, globalThis.window?.__hireflowAwakeAt ?? 0) < AWAKE_FOR_MS;
 
 /**
- * What the screen should say: the server is starting, it has just finished starting, or
- * nothing. A server that is already awake never shows anything.
+ * What the screen should say: the server is starting, it has just finished starting, the host
+ * has paused it, or nothing. A server that is already awake never shows anything.
  */
-export type ServerNote = 'waking' | 'ready' | 'none';
+export type ServerNote = 'waking' | 'ready' | 'paused' | 'none';
 type WakeListener = (note: ServerNote) => void;
 const wakeListeners = new Set<WakeListener>();
 let waitingRequests = 0;
+let paused = false;
+
+const tell = (note: ServerNote) => {
+  for (const listener of wakeListeners) listener(note);
+};
+
+function setPaused(next: boolean) {
+  if (paused === next) return;
+  paused = next;
+  tell(next ? 'paused' : 'none');
+}
 
 /** Lets the screen show a note while the server is starting. Returns a function to stop. */
 export function onServerWaking(listener: WakeListener): () => void {
   wakeListeners.add(listener);
+  if (paused) listener('paused');
+  globalThis.window?.__hireflowWake?.then(
+    (response) => setPaused(isPaused(response)),
+    () => undefined,
+  );
   return () => wakeListeners.delete(listener);
 }
 
@@ -81,8 +110,8 @@ function setWaiting(change: 1 | -1) {
   waitingRequests += change;
   const after = waitingRequests > 0;
   if (before === after) return;
-  const note: ServerNote = after ? 'waking' : seemsAwake() ? 'ready' : 'none';
-  for (const listener of wakeListeners) listener(note);
+  if (paused) tell('paused');
+  else tell(after ? 'waking' : seemsAwake() ? 'ready' : 'none');
 }
 
 /** One request's part in the note: shown at most once, and taken back when it ends. */
@@ -112,7 +141,10 @@ async function whileWaking(
   for (let index = 0; ; index++) {
     try {
       const response = await attempt();
-      if (!isStartingUp(response) || index === WAKE_DELAYS_MS.length) return response;
+      // Asking again cannot help while the host has paused the server.
+      if (!isStartingUp(response) || isPaused(response) || index === WAKE_DELAYS_MS.length) {
+        return response;
+      }
     } catch (error) {
       if (index === WAKE_DELAYS_MS.length) throw error;
     }
@@ -150,6 +182,7 @@ async function send(path: string, options: RequestOptions, fresh = false): Promi
         : JSON.stringify(options.body),
   });
   if (!isStartingUp(response)) lastAnswerAt = Date.now();
+  setPaused(isPaused(response));
   return response;
 }
 
@@ -158,9 +191,11 @@ async function toError(response: Response): Promise<ApiError> {
     const { error } = (await response.json()) as ErrorBody;
     return new ApiError(response.status, error.code, error.message, error.details);
   } catch {
-    const message = isStartingUp(response)
-      ? 'The server is starting up. Please try again in a moment.'
-      : 'Something went wrong. Please try again.';
+    const message = isPaused(response)
+      ? 'HireFlow is paused until 1 January. Please come back then.'
+      : isStartingUp(response)
+        ? 'The server is starting up. Please try again in a moment.'
+        : 'Something went wrong. Please try again.';
     return new ApiError(response.status, 'INTERNAL', message);
   }
 }

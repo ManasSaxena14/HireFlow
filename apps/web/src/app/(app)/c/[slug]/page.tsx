@@ -40,6 +40,11 @@ export default async function CareersPage({ params }: Props) {
                 ? '1 open job. It could be yours.'
                 : `${items.length} open jobs. One could be yours.`}
           </p>
+          {company.sample && (
+            <p className="mt-4 max-w-[60ch] text-[15px] font-semibold">
+              This is a sample company that shows how HireFlow works. Its jobs are not real.
+            </p>
+          )}
         </div>
       </section>
 

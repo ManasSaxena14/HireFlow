@@ -106,6 +106,21 @@ describe('job feed and alerts', () => {
       expect(none.body.items).toEqual([]);
     });
 
+    it('marks a job from a sample company', async () => {
+      const real = await addJob({ title: 'Real job' });
+      const sample = await addJob({ title: 'Sample job' });
+      await ctx.db
+        .updateTable('companies')
+        .set({ sample: true })
+        .where('id', 'in', (eb) =>
+          eb.selectFrom('jobs').select('companyId').where('id', '=', sample),
+        )
+        .execute();
+      const { items } = await search({ limit: '100' });
+      expect(items.find((job) => job.id === real)?.sample).toBe(false);
+      expect(items.find((job) => job.id === sample)?.sample).toBe(true);
+    });
+
     it('does not break on search words that look like code', async () => {
       for (const q of [`"${word}`, `${word} & | ! :*`, `' OR 1=1 --`, '<script>', '\\']) {
         await ctx.http().get(FEED).set(user.auth).query({ q }).expect(200);

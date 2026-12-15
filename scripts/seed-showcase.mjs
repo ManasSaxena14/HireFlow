@@ -3,6 +3,7 @@
 // - Every address ends in .example, a name kept for examples, so no email can reach anyone.
 //   Nobody can sign in as these people either, as sign-in needs a code sent by email.
 // - It runs once. A company whose web address is already taken is left alone.
+// - Each company is marked as a sample, so its jobs carry a label wherever they are shown.
 // - New jobs are marked as already checked for alerts, so nobody gets alert emails about them.
 // Run it with `pnpm db:showcase`. Render runs it after the migrations on every deploy.
 import { createRequire } from 'node:module';
@@ -556,7 +557,7 @@ try {
     const createdAt = new Date(now - rand.int(170, 220) * DAY);
     const company = {
       ...(await one(
-        'INSERT INTO companies (name, slug, created_at) VALUES ($1, $2, $3) RETURNING id',
+        'INSERT INTO companies (name, slug, created_at, sample) VALUES ($1, $2, $3, true) RETURNING id',
         [name, slug, createdAt],
       )),
       name,

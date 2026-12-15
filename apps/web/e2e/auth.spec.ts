@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { authEmail, confirmWithCode, PASSWORD, registerNewUser } from './helpers';
 
@@ -126,6 +126,42 @@ test('an awake server shows no note, even when a request is slow', async ({ page
   await expect(page.getByTestId('stats')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Starting the server.')).toHaveCount(0);
   await expect(page.getByText('The server is ready.')).toHaveCount(0);
+});
+
+/** Answers like the host does while it has paused the server. */
+const pauseServer = (page: Page) =>
+  page.route('**/api/v1/**', (route) =>
+    route.fulfill({
+      status: 503,
+      headers: { 'x-render-routing': 'suspend-by-user', 'content-type': 'text/html' },
+      body: 'This service has been suspended by its owner.',
+    }),
+  );
+
+test('a paused server says so before 1 January, except on the landing page', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T23:00:00Z'));
+  await pauseServer(page);
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByText('HireFlow is paused until 1 January.')).toHaveCount(0);
+  await page.goto('/login');
+  await expect(page.getByText('HireFlow is paused until 1 January.')).toBeVisible();
+  await expect(page.getByText('Starting the server.')).toHaveCount(0);
+
+  // The server coming back early ends the message without waiting for the date.
+  await page.unroute('**/api/v1/**');
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByText('HireFlow is paused until 1 January.')).toHaveCount(0);
+});
+
+test('from 1 January the paused message is gone and the usual note is back', async ({ page }) => {
+  await registerNewUser(page);
+  await page.clock.setFixedTime(new Date('2027-01-01T00:00:00Z'));
+  await pauseServer(page);
+  await page.reload();
+  await expect(page.getByText('Starting the server.')).toBeVisible();
+  await expect(page.getByText('HireFlow is paused until 1 January.')).toHaveCount(0);
 });
 
 test('a wrong code is refused, and a new code works', async ({ page }) => {

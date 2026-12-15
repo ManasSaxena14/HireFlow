@@ -14,7 +14,8 @@ const WAKE_BACKEND = `(function () {
   var last = 0;
   function wake() {
     last = Date.now();
-    fetch('/api/v1/ready')
+    window.__hireflowWake = fetch('/api/v1/ready');
+    window.__hireflowWake
       .then(function (response) {
         if (response.ok) window.__hireflowAwakeAt = Date.now();
       })

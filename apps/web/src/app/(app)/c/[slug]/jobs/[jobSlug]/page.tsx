@@ -92,6 +92,12 @@ export default async function PublicJobPage({ params }: Props) {
           style={{ animationDelay: '120ms' }}
         >
           <h2 className="font-display mb-5 text-3xl font-bold tracking-tight">Apply now</h2>
+          {company.sample && (
+            <p className="mb-5 rounded-panel border border-line-strong bg-sunken px-4 py-3 text-sm leading-relaxed text-muted">
+              <span className="font-semibold text-fg">This is a sample job, not a real one.</span>{' '}
+              You can try the form, but nobody will read it, so please leave out personal details.
+            </p>
+          )}
           <ApplyForm
             companySlug={company.slug}
             jobSlug={job.slug}

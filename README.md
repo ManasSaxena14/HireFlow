@@ -48,7 +48,7 @@ The app runs on free plans, so the first visit after a quiet spell can take up t
 
 ### Sample data
 
-The live site comes with 18 sample companies that post jobs and hire through HireFlow: 27 open jobs, 22 finished hiring rounds and about 290 applications, from first call to offer. Ten sample job seekers were hired through the full flow, and each has the job on their own board. Every sample address ends in `.example`, a name kept for examples, so no email can reach anyone and nobody can sign in as them. Add the same data locally with `pnpm db:showcase`.
+The live site comes with 18 sample companies that post jobs and hire through HireFlow: 27 open jobs, 22 finished hiring rounds and about 290 applications, from first call to offer. Ten sample job seekers were hired through the full flow, and each has the job on their own board. Every sample address ends in `.example`, a name kept for examples, so no email can reach anyone and nobody can sign in as them. Their jobs carry a sample label in the feed and on their careers pages, so nobody mistakes them for real ones. Add the same data locally with `pnpm db:showcase`.
 
 ### How the two boards connect
 
@@ -108,7 +108,7 @@ database traffic low while nobody is using the site.
 | Web     | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, dnd-kit, React Hook Form, Luxon |
 | API     | NestJS 12, Kysely, zod, jose, pino                                                    |
 | Auth    | Neon Auth (managed Better Auth) with 6-digit email codes                              |
-| Data    | PostgreSQL 15+, node-pg-migrate (13 reversible SQL migrations), pg-boss               |
+| Data    | PostgreSQL 15+, node-pg-migrate (14 reversible SQL migrations), pg-boss               |
 | Worker  | Node.js, nodemailer, unpdf and fflate for reading resumes                             |
 | Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Husky, Vitest, Supertest, Playwright   |
 | Hosting | Vercel (web), Render (API and worker), Neon (database and auth), GitHub Actions (CI)  |
@@ -191,9 +191,9 @@ The API and worker check their settings on start and stop with a clear message i
 | Level   | Tool              | Tests | Covers                                                                                 |
 | ------- | ----------------- | ----- | -------------------------------------------------------------------------------------- |
 | Shared  | Vitest            | 38    | Schemas, the resume score, the SM-2 schedule                                           |
-| API     | Vitest, Supertest | 318   | Every route with every role, cross-company access, uploads, booking races, auth tokens |
+| API     | Vitest, Supertest | 319   | Every route with every role, cross-company access, uploads, booking races, auth tokens |
 | Worker  | Vitest            | 43    | Reminders, email delivery, alerts, queue timing, resume reading                        |
-| Browser | Playwright        | 32    | Sign-up with email codes, password reset, both user journeys, booking, live boards     |
+| Browser | Playwright        | 36    | Sign-up with email codes, password reset, both user journeys, booking, live boards     |
 
 Tests run against a real PostgreSQL database and never call the network. API line coverage is 96.7%.
 
@@ -247,7 +247,7 @@ Render's free plan puts the backend to sleep after 15 minutes with no requests, 
 
 ### Releasing
 
-Push to `main`, and Vercel and Render deploy on their own. At the end of the Render build, `scripts/release.mjs` applies any new migrations to the live database and adds the sample data if it is missing. If either step fails, the build fails and the version already live keeps running. Afterwards, check `/api/v1/ready`.
+Push to `main`, and Vercel and Render deploy on their own. At the end of the Render build, `scripts/release.mjs` applies any new migrations to the live database and adds the sample data if it is missing. If a migration fails, the build fails and the version already live keeps running. A problem with the sample data is only logged. Afterwards, check `/api/v1/ready`.
 
 ## Project structure
 

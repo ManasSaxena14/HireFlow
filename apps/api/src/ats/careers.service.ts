@@ -35,7 +35,7 @@ export class CareersService {
   private async findCompany(slug: string) {
     const company = await this.db
       .selectFrom('companies')
-      .select(['id', 'name', 'slug'])
+      .select(['id', 'name', 'slug', 'sample'])
       .where('slug', '=', slug)
       .where('careersEnabled', '=', true)
       .executeTakeFirst();
@@ -65,7 +65,7 @@ export class CareersService {
     const pageRows = rows.slice(0, limit);
     const last = pageRows.at(-1);
     return {
-      company: { name: company.name, slug: company.slug },
+      company: { name: company.name, slug: company.slug, sample: company.sample },
       items: pageRows.map(({ id: _id, cursorAt: _at, publishedAt, ...job }) => ({
         ...job,
         publishedAt: publishedAt?.toISOString() ?? null,
@@ -87,7 +87,7 @@ export class CareersService {
       .executeTakeFirst();
     if (!job) throw notFound('Job');
     return {
-      company: { name: company.name, slug: company.slug },
+      company: { name: company.name, slug: company.slug, sample: company.sample },
       job: { ...job, publishedAt: job.publishedAt?.toISOString() ?? null },
     };
   }

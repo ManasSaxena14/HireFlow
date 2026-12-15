@@ -250,6 +250,8 @@ export interface PublicJob extends PublicJobSummary {
 export interface PublicCompany {
   name: string;
   slug: string;
+  /** A sample company. Its jobs are not real, and nobody reads the applications. */
+  sample: boolean;
 }
 
 export interface PublicJobList {
