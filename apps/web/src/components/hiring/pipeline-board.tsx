@@ -19,6 +19,7 @@ import { GripVertical, Star } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { useCardFlights } from '@/components/tracker/use-card-flights';
+import { useEdgeScroll } from '@/components/tracker/use-edge-scroll';
 import { useToast } from '@/components/ui/toast';
 import { KIND_COLORS } from '@/lib/ats';
 import { avatarColor, timeAgo } from '@/lib/format';
@@ -234,6 +235,7 @@ export function PipelineBoard({
   };
   const actions: BoardActions = { cid, stages, canMove, onMove: move };
 
+  const edgeScroll = useEdgeScroll(boardRef);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
@@ -267,11 +269,7 @@ export function PipelineBoard({
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
-      autoScroll={{
-        threshold: { x: 0.08, y: 0.1 },
-        acceleration: 6,
-        layoutShiftCompensation: false,
-      }}
+      autoScroll={edgeScroll}
       onDragStart={(event) => setActiveId(String(event.active.id))}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveId(null)}

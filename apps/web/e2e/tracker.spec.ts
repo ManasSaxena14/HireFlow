@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
-import { addJob, card, cardIn, dragCard, registerNewUser } from './helpers';
+import { addJob, card, cardIn, column, dragCard, registerNewUser } from './helpers';
 
 const databaseUrl =
   process.env.E2E_DATABASE_URL ?? 'postgresql://hireflow@localhost:5433/hireflow_e2e';
@@ -43,6 +43,56 @@ test('candidate journey: add a job, move it to applied, see the reminder', async
   await page.keyboard.press('Escape');
   await page.reload();
   await expect(cardIn(page, 'applied', 'Platform Engineer')).toBeVisible();
+});
+
+test('the board stays still while a card is dragged over its middle', async ({ page }) => {
+  await registerNewUser(page);
+  await addJob(page, 'Systems Engineer', 'Corvid');
+
+  const board = page.locator('[data-board]');
+  expect(await board.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await board.evaluate((el) => {
+    el.addEventListener('scroll', () => el.setAttribute('data-moved', String(el.scrollLeft)));
+  });
+
+  // How fast the card moves decides whether the drag library uses an out-of-date size.
+  for (const steps of [4, 15, 4, 15, 8, 15]) {
+    const from = await card(page, 'Systems Engineer').boundingBox();
+    const to = await column(page, 'interview').boundingBox();
+    if (!from || !to) throw new Error('card or column is not on screen');
+    await page.mouse.move(from.x + 90, from.y + 42);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 110, from.y + 52, { steps: 5 });
+    await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps });
+    await page.waitForTimeout(200);
+    await expect(page.locator('.animate-lift')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    expect(await board.getAttribute('data-moved')).toBeNull();
+  }
+});
+
+// The board still scrolls when the card is held at its edge.
+test('holding a card at the edge of the board scrolls it', async ({ page }) => {
+  await registerNewUser(page);
+  await addJob(page, 'Network Engineer', 'Corvid');
+
+  const board = page.locator('[data-board]');
+  const from = await card(page, 'Network Engineer').boundingBox();
+  const area = await board.boundingBox();
+  if (!from || !area) throw new Error('card or board is not on screen');
+  await page.mouse.move(from.x + 90, from.y + 42);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width - 20, area.y + 120, { steps: 15 });
+  await expect
+    .poll(() => board.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft))
+    .toBeLessThanOrEqual(1);
+  // Only the board moves, not the page around it.
+  expect((await board.boundingBox())?.x).toBe(area.x);
+  await page.mouse.move(area.x + 20, area.y + 120, { steps: 15 });
+  await expect.poll(() => board.evaluate((el) => el.scrollLeft)).toBe(0);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
 });
 
 test('a card can be moved without dragging', async ({ page }) => {

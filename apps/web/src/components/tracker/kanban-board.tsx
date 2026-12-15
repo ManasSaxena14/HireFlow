@@ -23,6 +23,7 @@ import { avatarColor, timeAgo } from '@/lib/format';
 import { setBoardBusy } from '@/lib/live';
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/tracker';
 import { useCardFlights } from './use-card-flights';
+import { useEdgeScroll } from './use-edge-scroll';
 
 function CompanyAvatar({ name }: { name: string }) {
   return (
@@ -248,6 +249,7 @@ export function KanbanBoard({
     launch(id, status, from);
     onMove(id, status);
   };
+  const edgeScroll = useEdgeScroll(boardRef);
   const sensors = useSensors(
     // A card only starts to drag after a small move, so a normal click still works.
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -287,11 +289,7 @@ export function KanbanBoard({
       // The card drops into the column under the pointer, and the board only scrolls
       // when the pointer is close to its edge.
       collisionDetection={pointerWithin}
-      autoScroll={{
-        threshold: { x: 0.08, y: 0.1 },
-        acceleration: 6,
-        layoutShiftCompensation: false,
-      }}
+      autoScroll={edgeScroll}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveId(null)}
