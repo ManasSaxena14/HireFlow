@@ -65,6 +65,8 @@ test('reloading again and again keeps the session', async ({ page }) => {
   await registerNewUser(page);
   // Each reload cancels the session check the previous load started.
   for (let i = 0; i < 4; i++) await page.reload({ waitUntil: 'commit' });
+  // A slow browser can still be swapping pages here; reloading then fails in the browser itself.
+  await page.waitForLoadState();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'My job board' })).toBeVisible();
 });
