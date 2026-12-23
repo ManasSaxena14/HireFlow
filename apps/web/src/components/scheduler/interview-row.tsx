@@ -9,15 +9,7 @@ import { dayParts, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/forms';
 import { downloadCalendarFile } from '@/lib/scheduler';
 
-export function DateBlock({
-  iso,
-  timeZone,
-  muted,
-}: {
-  iso: string;
-  timeZone: string;
-  muted?: boolean;
-}) {
+function DateBlock({ iso, timeZone, muted }: { iso: string; timeZone: string; muted?: boolean }) {
   const { weekday, day, month } = dayParts(iso, timeZone);
   return (
     <span

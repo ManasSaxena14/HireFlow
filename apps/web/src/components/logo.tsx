@@ -5,7 +5,7 @@ import { clsx } from 'clsx';
  * low stop on the left up to the high stop on the right, where the lit vermilion stop sits.
  * The geometry is shared with `app/icon.svg` and `app/apple-icon.tsx`, so keep them in step.
  */
-export function LogoMark({ className }: { className?: string }) {
+function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden

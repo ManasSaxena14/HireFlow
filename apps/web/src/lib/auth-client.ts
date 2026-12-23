@@ -28,7 +28,7 @@ const MESSAGES: Record<string, [ErrorCode, string]> = {
 };
 
 /** Turns a Neon Auth error into the same error type the rest of the site shows. */
-export function authError(failure: AuthFailure | null | undefined): ApiError {
+function authError(failure: AuthFailure | null | undefined): ApiError {
   const known = failure?.code ? MESSAGES[failure.code] : undefined;
   if (known) return new ApiError(failure?.status ?? 400, known[0], known[1]);
   if (failure?.status === 429) {

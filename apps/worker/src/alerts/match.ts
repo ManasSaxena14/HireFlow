@@ -21,7 +21,7 @@ const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\
 const containsWord = (text: string, word: string) =>
   new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word)}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 
-export function matchesAlert(job: MatchableJob, alert: MatchableAlert): boolean {
+function matchesAlert(job: MatchableJob, alert: MatchableAlert): boolean {
   if (alert.remote_only && !job.remote) return false;
   if (alert.locations.length > 0) {
     const location = (job.location ?? '').toLowerCase();

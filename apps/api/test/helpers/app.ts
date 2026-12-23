@@ -48,8 +48,8 @@ export async function createTestApp(): Promise<TestContext> {
 
 /** Neon Auth signs with Ed25519. Tests sign with their own key, checked the same way. */
 const testKeys = await generateKeyPair('EdDSA', { crv: 'Ed25519' });
-export const TEST_AUTH_ORIGIN = new URL(process.env.NEON_AUTH_BASE_URL as string).origin;
-export const testAuthKeys = createLocalJWKSet({
+const TEST_AUTH_ORIGIN = new URL(process.env.NEON_AUTH_BASE_URL as string).origin;
+const testAuthKeys = createLocalJWKSet({
   keys: [{ ...(await exportJWK(testKeys.publicKey)), alg: 'EdDSA', kid: 'test' }],
 });
 

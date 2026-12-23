@@ -14,7 +14,7 @@ export const Roles = (...roles: MembershipRole[]) =>
 export const AnyMember = () => Roles(...MEMBERSHIP_ROLES);
 
 /** The people who run hiring. Interviewers only see the candidates given to them. */
-export const HIRING_ROLES = ['admin', 'recruiter', 'hiring_manager'] as const;
+const HIRING_ROLES = ['admin', 'recruiter', 'hiring_manager'] as const;
 export const HiringTeam = () => Roles(...HIRING_ROLES);
 
 export interface RequestUser {
