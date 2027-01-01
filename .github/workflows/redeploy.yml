@@ -42,7 +42,7 @@ jobs:
       # Remembers a redeploy made this month, so the later runs do nothing
       - name: Check for this month's redeploy
         id: done
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .redeployed
           key: redeployed-${{ steps.month.outputs.value }}
